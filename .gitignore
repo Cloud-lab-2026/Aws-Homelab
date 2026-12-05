@@ -1,0 +1,21 @@
+# Local Terraform state, plans, credentials and caches
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+crash.*.log
+*.backup
+*.bak
+*.pem
+*.key
+.env
+.env.*
+.aws/
+.azure/
+*.log
+# Commit .terraform.lock.hcl: it pins providers and their checksums.
