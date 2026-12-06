@@ -2,14 +2,17 @@
 
 A new, reproducible cloud lab for college security students in **US East (Ohio), `us-east-2`**. This repository creates its own network from scratch. It does not require an existing VNet/VPC, subnet, gateway, VM, or Terraform state backend.
 
-**Current build: networking only.** The VM sizes below are recommendations for the later compute build; no VMs, passwords, keys, or OS disks are created here. The baseline creates no NAT Gateway, public IP, VM, disk, or paid connectivity service. Private hosts have no general internet access by default.
+**Current build: network plus three independent compute stacks.** Optional compute creates three Windows Servers (2019/2022/2025), three Rocky Linux 9 servers, and one external Windows Server 2022 Desktop Experience jump host. Internal hosts have private IPv4 only; the jump has public IPv4 and IPv6. No NAT Gateway is provisioned. The jump's public addresses are the explicitly requested exception to the network-only no-public-IP baseline.
+
+**[Build / destroy / stop / start instructions](docs/compute.md)** include separate commands for each group and public-IP release behavior.
 
 ## Start here
 
 1. Read [prerequisites and cloud account setup](docs/prerequisites.md).
 2. Follow the complete [Windows/PowerShell walkthrough](docs/windows-setup.md) or [Linux/Bash walkthrough](docs/linux-setup.md).
 3. Review the [network architecture and access rules](docs/architecture.md).
-4. Use the [operations, verification, and cleanup guide](docs/operations.md).
+4. Follow [independent compute deployment and lifecycle](docs/compute.md).
+5. Use the [operations, verification, and cleanup guide](docs/operations.md).
 
 **[Full documentation index](docs/README.md)** · [Price estimates](docs/pricing.md) · [Troubleshooting](docs/troubleshooting.md) · [Local LLM instructions](AGENTS.md)
 
@@ -18,32 +21,32 @@ A new, reproducible cloud lab for college security students in **US East (Ohio),
 | Network / subnet | Address range | Purpose |
 |---|---|---|
 | VPC | `172.16.0.0/16` | One student's or team's independent lab |
-| `external` | `172.16.0.0/24` | Future bastion / controlled entry point |
-| `internal-linux` | `172.16.10.0/24` | Future Linux hosts |
-| `internal-windows` | `172.16.20.0/24` | Future Windows hosts |
+| `external` | `172.16.0.0/24` | Windows jump host |
+| `internal-linux` | `172.16.10.0/24` | Three Rocky Linux hosts |
+| `internal-windows` | `172.16.20.0/24` | Server 2019 / 2022 / 2025 |
 | Remaining space | Unallocated within the `/16` | Reserved for later exercises |
 
-Outbound traffic is permitted by security rules, but no internet egress service is provisioned for private hosts. Only the future bastion can initiate SSH (TCP 22) into Linux and RDP (TCP 3389) into Windows. Trusted administrator public CIDRs control entry to the bastion; the default empty list opens no inbound administration. Other internal inbound traffic is blocked until an exercise explicitly adds it.
+Outbound traffic is permitted by security rules, but no internet egress service is provisioned for private hosts. Only the jump host can initiate SSH (TCP 22) into Linux and RDP (TCP 3389) into Windows. Trusted administrator public CIDRs control entry to the bastion; the default empty list opens no inbound administration. Other internal inbound traffic is blocked until an exercise explicitly adds it.
 
-Internal subnets have local routing only. External retains a route to the no-hourly-charge internet gateway, but no public IPv4 is allocated and auto-assignment remains disabled. Internet access for a future external host requires a separately costed connectivity choice.
+Internal subnets have local routing only. External retains a route to the no-hourly-charge internet gateway, but networking itself allocates no public IPv4 and subnet-wide auto-assignment remains disabled. The jump-host compute stack explicitly requests public IPv4/IPv6; internal routes remain local-only.
 
-**Cost priority:** no paid connectivity services by default. The empty-network baseline is estimated at **$0/month** for the resources it provisions, before usage or account-specific services. Use only the VMs needed for an exercise and stop/deallocate them afterward. See [pricing assumptions](docs/pricing.md).
+**Cost priority:** no managed NAT or managed bastion. Public addresses are allocated only by the requested jump-host stack. The empty-network baseline is estimated at **$0/month** for the resources it provisions, before usage or account-specific services. Use only the VMs needed for an exercise and stop/deallocate them afterward. See [pricing assumptions](docs/pricing.md).
 
-## Recommended AMD VM defaults and estimated prices
+## AMD VM defaults and estimated unit prices
 
 Estimates checked **December 5, 2026**, USD, pay-as-you-go/On-Demand, **730 running hours/month**. Windows Server licensing is included; Linux assumes an image with no paid OS subscription. These are planning estimates, not a quote or free-tier promise.
 
-| Role | Default AMD size | vCPU / RAM | Recommended OS disk | Compute/hour | Compute/month |
-|---|---|---|---|---:|---:|
-| Linux bastion | `t3a.medium` | 2 / 4 GiB | 32 GiB gp3 SSD | $0.0376 | $27.45 |
-| Internal Linux | `t3a.medium` | 2 / 4 GiB | 32 GiB gp3 SSD | $0.0376 | $27.45 |
-| Internal Windows Server | `t3a.large` | 2 / 8 GiB | 128 GiB gp3 SSD | $0.1028 | $75.04 |
+| Role | Count | AMD size | OS disk each | Compute/hour each | Compute/month each |
+|---|---:|---|---|---:|---:|
+| Rocky Linux 9 | 3 | `t3a.medium` | 32 GiB gp3 | $0.0376 | $27.45 |
+| Windows Server 2019/2022/2025 | 3 | `t3a.large` | 128 GiB gp3 | $0.1028 | $75.04 |
+| Windows Server 2022 jump host | 1 | `t3a.large` | 128 GiB gp3 | $0.1028 | $75.04 |
 
-Three recommended VMs: **$129.94/month compute** at 730 hours each, or **$17.80 compute** at 100 hours each. Keeping all 192 GiB of gp3 storage for a full month adds **$15.36**, giving **$145.30** or **$33.16** respectively. These figures exclude NAT Gateway, public IPv4, traffic, snapshots, CPU surplus charges, taxes and optional services.
+Seven-host compute estimate: **$382.52/month** at 730 hours each or **$52.40** at 100 hours each. Retaining 608 GiB of gp3 disks for a full month adds **$48.64**, giving **$431.16** or **$101.04**, respectively, before jump public IPv4, traffic, snapshots and taxes.
 
 Use encrypted `gp3` at 3,000 IOPS / 125 MiB/s for the recommended OS disks. Disk size is an explicit lab choice; image defaults vary. Linux hosts collecting substantial logs or captures may need 64 GiB. Set `cpu_credits = "standard"` when EC2 is added. T3a otherwise defaults to Unlimited and can incur surplus CPU charges.
 
-**For local LLMs and coding agents:** use these AMD sizes and disk sizes by default when adding compute. Read [AGENTS.md](AGENTS.md) first. Do not silently substitute Intel/ARM, bigger machines, Premium storage, or paid security services. Document any necessary exception and its cost. See [pricing sources and assumptions](docs/pricing.md).
+**For local LLMs and coding agents:** keep these AMD sizes and disk sizes as the compute defaults. Read [AGENTS.md](AGENTS.md) first. Do not silently substitute Intel/ARM, bigger machines, Premium storage, or paid security services. Document any necessary exception and its cost. See [pricing sources and assumptions](docs/pricing.md).
 
 ## Repository layout
 
@@ -58,10 +61,14 @@ networking/                Independent Terraform root; run Terraform here
   subnets.tf               Three empty subnets
   routing.tf               Minimal routing; no NAT or allocated public IP
   security.tf              NSGs/security groups and bastion management rules
-  outputs.tf               IDs for later compute integration
+  outputs.tf               IDs and context for compute stacks
   terraform.tfvars.example Safe starting values; copy to ignored terraform.tfvars
   .terraform.lock.hcl      Committed provider versions/checksums
   tests/                   Mocked routing and security checks
+compute/windows-servers/   Three Windows Server VMs; independent state
+compute/rocky-linux/       Three Rocky Linux 9 VMs; independent state
+compute/jump-host/         Dual-stack public jump host; independent state
+scripts/lab.py             Stop/start/status and Azure IP-release helper
 docs/                      Setup, architecture, pricing and operation guides
 ```
 

@@ -2,6 +2,8 @@
 
 [Documentation index](README.md) · [Prerequisites](prerequisites.md)
 
+This page covers the **network stack**. For the seven VMs, independent compute states, stop/start and IP release, use [compute lifecycle](compute.md).
+
 Use Windows 11 x64 and **PowerShell**, not Command Prompt or Git Bash. These are commands to run on your workstation; the cloud VM operating systems are independent. Read [account and billing prerequisites](prerequisites.md) first. Stop at any failed command and use [troubleshooting](troubleshooting.md).
 
 ## 1. Install Git
@@ -133,7 +135,7 @@ terraform apply lab.tfplan
 terraform output
 ```
 
-**Applying a saved plan executes immediately without another yes/no prompt.** Review before running it. Expect **Apply complete!** and network/security IDs. Save state securely in place; do not delete or commit it. Confirm the network in the cloud console using [operations](operations.md). You cannot test SSH/RDP or host egress yet because this build creates no hosts.
+**Applying a saved plan executes immediately without another yes/no prompt.** Review before running it. Expect **Apply complete!** and network/security IDs. Save state securely in place; do not delete or commit it. Confirm the network in the cloud console using [operations](operations.md). You cannot test SSH/RDP or host egress yet because the networking root alone creates no hosts.
 
 ## 10. End the lab and return later
 

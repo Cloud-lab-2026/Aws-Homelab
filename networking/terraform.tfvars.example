@@ -5,3 +5,6 @@ region     = "us-east-2"
 # Example only. Replace with YOUR trusted public IP/32 before enabling management.
 # admin_cidrs = ["203.0.113.10/32"]
 admin_cidrs = []
+
+# Optional trusted IPv6 address/prefix for inbound jump-host RDP.
+admin_ipv6_cidrs = []

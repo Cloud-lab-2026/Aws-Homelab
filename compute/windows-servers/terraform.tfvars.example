@@ -1,0 +1,2 @@
+# Read docs/compute.md before applying. Networking must be applied first.
+# Set TF_VAR_ssh_public_key to the contents of your RSA .pub file.

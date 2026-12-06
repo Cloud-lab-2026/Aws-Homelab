@@ -2,6 +2,8 @@
 
 [Documentation index](README.md) · [Troubleshooting](troubleshooting.md)
 
+This page covers the **network stack**. For the seven VMs, independent compute states, stop/start and IP release, use [compute lifecycle](compute.md).
+
 ## Understand each command before running it
 
 These examples assume the shell is in `networking/`. Run sign-in/account verification from your OS setup guide first.
@@ -45,12 +47,12 @@ Run `terraform plan` after inspection. An unchanged plan and correct console ass
 
 ## Connectivity checks after compute is added
 
-There are no hosts now, so these are future acceptance checks, not commands to run against imaginary IPs. Supply actual host IPs and keys from the future compute configuration. The baseline provides no workstation-to-bastion connection path; arrange that explicitly before attempting remote login. The public-IP tunnel example below applies only if such access is added later.
+When compute has been deployed, run these acceptance checks using its real outputs. Supply actual host IPs and keys from the selected compute stack. The jump-host compute stack provides the public access path subject to trusted administrator CIDRs.
 
 - General internet access from private hosts is not an acceptance criterion for this cost-minimal baseline. Only after an explicit connectivity addition, test Linux with `curl -I https://example.com` or Windows with `Test-NetConnection example.com -Port 443`.
 - From the bastion, connect to internal Linux using `ssh USER@PRIVATE_IP`; verify login using the assigned key.
 - From a Windows bastion use `Test-NetConnection INTERNAL_WINDOWS_IP -Port 3389`, then test RDP with authorized credentials.
-- For a Linux bastion, an SSH tunnel can carry RDP. From your workstation run `ssh -N -L 127.0.0.1:13389:INTERNAL_WINDOWS_IP:3389 BASTION_USER@BASTION_PUBLIC_IP`, then connect the RDP client to `127.0.0.1:13389`. Use your real addresses and SSH key; keep the SSH session open. The explicit loopback bind avoids sharing the tunnel with other machines.
+- On the Windows jump host, use its SSH client to connect to Rocky and its RDP client to connect to the internal Windows Servers. See [compute lifecycle](compute.md) for key provisioning.
 - Verify a non-bastion host cannot initiate the same internal management connection. Test Windows-to-Linux SSH or Linux-to-Windows RDP and expect failure unless later exercises explicitly authorize them.
 - Confirm internal hosts have no public IPs. Test admin entry from an approved source; do not broaden rules to the whole internet to troubleshoot.
 

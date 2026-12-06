@@ -21,3 +21,9 @@ resource "aws_route_table_association" "lab" {
   subnet_id      = aws_subnet.lab[each.key].id
   route_table_id = each.key == "external" ? aws_route_table.external.id : aws_route_table.internal.id
 }
+
+resource "aws_route" "external_ipv6" {
+  route_table_id              = aws_route_table.external.id
+  destination_ipv6_cidr_block = "::/0"
+  gateway_id                  = aws_internet_gateway.lab.id
+}

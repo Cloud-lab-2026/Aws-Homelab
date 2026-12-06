@@ -19,3 +19,7 @@ crash.*.log
 .azure/
 *.log
 # Commit .terraform.lock.hcl: it pins providers and their checksums.
+
+# Local Python verification artifacts
+__pycache__/
+*.pyc

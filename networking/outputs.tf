@@ -5,3 +5,13 @@ output "availability_zone" { value = aws_subnet.lab["external"].availability_zon
 output "route_table_ids" {
   value = { external = aws_route_table.external.id, internal = aws_route_table.internal.id }
 }
+
+output "compute_context" {
+  value = {
+    account_id              = var.account_id
+    region                  = var.region
+    lab_name                = var.lab_name
+    tags                    = local.tags
+    admin_access_configured = length(var.admin_cidrs) + length(var.admin_ipv6_cidrs) > 0
+  }
+}

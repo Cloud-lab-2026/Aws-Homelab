@@ -6,10 +6,11 @@ data "aws_availability_zones" "available" {
   }
 }
 resource "aws_vpc" "lab" {
-  cidr_block           = "172.16.0.0/16"
-  enable_dns_support   = true
-  enable_dns_hostnames = true
-  tags                 = { Name = var.lab_name }
+  cidr_block                       = "172.16.0.0/16"
+  assign_generated_ipv6_cidr_block = true
+  enable_dns_support               = true
+  enable_dns_hostnames             = true
+  tags                             = { Name = var.lab_name }
 }
 # Remove default group's permissive rules. Future hosts must use explicit groups.
 resource "aws_default_security_group" "lab" {

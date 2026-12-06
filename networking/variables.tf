@@ -61,3 +61,13 @@ variable "availability_zone" {
   type        = string
   default     = null
 }
+
+variable "admin_ipv6_cidrs" {
+  description = "Trusted IPv6 administrator prefixes for jump-host RDP; prefer /128."
+  type        = set(string)
+  default     = []
+  validation {
+    condition     = alltrue([for cidr in var.admin_ipv6_cidrs : can(cidrhost(cidr, 0)) && strcontains(cidr, ":") && try(tonumber(split("/", cidr)[1]) >= 64, false)])
+    error_message = "Use valid IPv6 CIDRs /64 or narrower; prefer /128."
+  }
+}

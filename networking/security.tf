@@ -13,7 +13,7 @@ resource "aws_vpc_security_group_egress_rule" "internet" {
   description       = "Allow outbound IPv4 traffic"
 }
 locals {
-  admin_rules = { for rule in setproduct(var.admin_cidrs, toset(["22", "3389"])) :
+  admin_rules = { for rule in setproduct(var.admin_cidrs, toset(["3389"])) :
     "${rule[0]}-${rule[1]}" => { cidr = rule[0], port = tonumber(rule[1]) }
   }
 }
@@ -34,4 +34,19 @@ resource "aws_vpc_security_group_ingress_rule" "bastion_internal" {
   from_port                    = each.value
   to_port                      = each.value
   description                  = "Management from bastion only"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "admin_bastion_ipv6" {
+  for_each          = var.admin_ipv6_cidrs
+  security_group_id = aws_security_group.lab["bastion"].id
+  cidr_ipv6         = each.value
+  ip_protocol       = "tcp"
+  from_port         = 3389
+  to_port           = 3389
+  description       = "Trusted IPv6 administrator RDP"
+}
+resource "aws_vpc_security_group_egress_rule" "bastion_ipv6" {
+  security_group_id = aws_security_group.lab["bastion"].id
+  cidr_ipv6         = "::/0"
+  ip_protocol       = "-1"
 }

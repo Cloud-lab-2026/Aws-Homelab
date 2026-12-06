@@ -1,5 +1,6 @@
 # Mock provider: these tests never contact AWS or provision resources.
 mock_provider "aws" {
+  mock_resource "aws_vpc" { defaults = { ipv6_cidr_block = "2600:1f16:abcd:1200::/56" } }
   mock_data "aws_availability_zones" {
     defaults = { names = ["us-east-2a", "us-east-2b"] }
   }
@@ -31,7 +32,7 @@ run "trusted_admin" {
   command = plan
   variables { admin_cidrs = ["203.0.113.10/32"] }
   assert {
-    condition     = length(aws_vpc_security_group_ingress_rule.admin_bastion) == 2 && alltrue([for r in aws_vpc_security_group_ingress_rule.admin_bastion : r.cidr_ipv4 == "203.0.113.10/32"])
+    condition     = length(aws_vpc_security_group_ingress_rule.admin_bastion) == 1 && alltrue([for r in aws_vpc_security_group_ingress_rule.admin_bastion : r.cidr_ipv4 == "203.0.113.10/32"])
     error_message = "Only the configured trusted range may enter the bastion."
   }
 }
@@ -39,4 +40,10 @@ run "reject_world_open_admin" {
   command = plan
   variables { admin_cidrs = ["0.0.0.0/0"] }
   expect_failures = [var.admin_cidrs]
+}
+
+run "reject_world_open_ipv6" {
+  command = plan
+  variables { admin_ipv6_cidrs = ["::/0"] }
+  expect_failures = [var.admin_ipv6_cidrs]
 }

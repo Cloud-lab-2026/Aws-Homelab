@@ -59,3 +59,9 @@ Local LLMs must preserve the AMD size and storage recommendations in [AGENTS.md]
 The no-NAT/no-public-IP baseline supersedes the earlier all-subnet internet-access design. Outbound security rules are permissions, not an internet service. Keep the agreed AMD sizes and standard SSD recommendations when compute is requested; do not launch all recommended hosts automatically.
 
 [AWS internet gateway cost and connectivity requirements](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html) and [VPC pricing](https://aws.amazon.com/vpc/pricing/).
+
+## Seven-host build (December 6, 2026)
+
+The earlier three-host comparison is historical. The implemented default inventory is **three Windows Servers, three Rocky Linux VMs and one Windows Server 2022 Desktop Experience jump host**. Multiply the unit prices by actual VM counts and running hours. The network stack still has no NAT; compute now explicitly adds jump-host public addressing. Four t3a.large Windows VMs plus three t3a.medium Linux VMs total an estimated $382.52/month compute at 730 hours, using the December 5 unit rates. 608 GiB gp3 retained for the full month adds $48.64, for $431.16 before public IPv4, traffic, snapshots, taxes and other services. Auto-assigned public IPv4 is released on stop; there is no Elastic IP. Public IPv4 usage and any applicable IPv6 resource pricing must be checked in the regional calculator. A shutdown does not remove OS disks; retained disks remain billable.
+
+Use [compute lifecycle](compute.md) to build only the needed groups, stop/deallocate between sessions, and destroy disposable systems. No new cloud prices were fetched for this inventory update; the earlier unit-price date still applies.

@@ -9,9 +9,10 @@ These instructions begin with a clean workstation and a new lab. Choose one work
 | [Prerequisites](prerequisites.md) | Accounts, permissions, downloads, billing and placeholders |
 | [Windows setup](windows-setup.md) | Install Git, Terraform and cloud CLI; authenticate; clone; plan and apply using PowerShell |
 | [Linux setup](linux-setup.md) | Clean Ubuntu installation path, other distribution guidance, Bash authentication and deployment |
-| [Architecture](architecture.md) | Subnets, routing, security boundaries and future compute integration |
+| [Compute lifecycle](compute.md) | Independent build/destroy/stop/start, image checks, credentials and public-IP release |
+| [Architecture](architecture.md) | Subnets, routing, security boundaries and independent compute integration |
 | [Pricing](pricing.md) | Estimated VM/storage costs and resources outside the estimate |
-| [Operations](operations.md) | Explain commands, inspect resources, future connectivity checks, state and teardown |
+| [Operations](operations.md) | Explain commands, inspect resources, compute connectivity checks, state and teardown |
 | [Troubleshooting](troubleshooting.md) | Resolve install, authentication, plan and network problems |
 | [Validation](validation.md) | What was tested and what still requires a real cloud deployment |
 

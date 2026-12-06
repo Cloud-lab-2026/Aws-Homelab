@@ -2,6 +2,8 @@
 
 [Documentation index](README.md) · [Prerequisites](prerequisites.md)
 
+This page covers the **network stack**. For the seven VMs, independent compute states, stop/start and IP release, use [compute lifecycle](compute.md).
+
 The complete command path below targets **Ubuntu 24.04 LTS x86-64 with Bash** and a user with `sudo`. First read the cloud account and billing [prerequisites](prerequisites.md). For another distribution, use the linked vendor installer for that distribution before resuming at authentication. No existing tool installation is assumed.
 
 ## 1. Identify the machine and install prerequisites
@@ -161,7 +163,7 @@ terraform apply lab.tfplan
 terraform output
 ```
 
-**Applying a saved plan executes immediately without another yes/no prompt.** Review before running it. Expect **Apply complete!** and network/security IDs. Save state securely in place; do not delete or commit it. Confirm the network in the cloud console using [operations](operations.md). You cannot test SSH/RDP or host egress yet because this build creates no hosts.
+**Applying a saved plan executes immediately without another yes/no prompt.** Review before running it. Expect **Apply complete!** and network/security IDs. Save state securely in place; do not delete or commit it. Confirm the network in the cloud console using [operations](operations.md). You cannot test SSH/RDP or host egress yet because the networking root alone creates no hosts.
 
 ## 10. End the lab and return later
 

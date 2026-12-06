@@ -1,10 +1,10 @@
-# Network architecture and future compute
+# Network architecture and compute
 
 [Documentation index](README.md) · [Operations](operations.md)
 
 ## Design goal
 
-One independent student/team lab, built from scratch in US East (Ohio), `us-east-2`. The current root creates networking only. It does not discover or adopt pre-existing networks. The initial three subnets are empty; no bastion host is deployed yet.
+One independent student/team lab, built from scratch in US East (Ohio), `us-east-2`. The networking root creates networking only; [three compute roots](compute.md) separately create the seven VMs. It does not discover or adopt pre-existing networks. Applying networking alone leaves the subnets empty. Apply compute roots separately to populate them.
 
 | Object | CIDR | Future role |
 |---|---|---|
@@ -18,11 +18,11 @@ All other address ranges remain unallocated. The subnet names are labels; they d
 ## Traffic paths
 
 ```text
-Trusted admin (future access path required)
+Trusted admin IPv4/IPv6 (RDP only)
           |
           | SSH or RDP, only to the bastion
           v
-external subnet: future bastion
+external subnet: Windows jump host
           |                  |
           | TCP 22           | TCP 3389
           v                  v
@@ -39,7 +39,7 @@ All three subnets use one configurable availability zone. Internal subnets share
 
 | Initiator | Destination | Allowed new connection |
 |---|---|---|
-| `admin_cidrs` | Future bastion | TCP 22 and TCP 3389 |
+| `admin_cidrs` / `admin_ipv6_cidrs` | Jump host | TCP 3389 |
 | Future bastion | internal-linux | TCP 22 |
 | Future bastion | internal-windows | TCP 3389 |
 | Any lab role | Internet | Security rules allow outbound traffic; no private-host egress path is provisioned |
@@ -47,7 +47,7 @@ All three subnets use one configurable availability zone. Internal subnets share
 
 Rules are stateful: replies to permitted connections do not need separate inbound ephemeral-port rules. The source of internal management rules is the bastion security group, not the entire external CIDR. Attach that group only to the bastion, otherwise other members gain the same access. AWS security groups attach to instance NICs, not subnets. The VPC default group is stripped of its default permissions. The default network ACL is left in place; explicit security groups implement the intended host policy.
 
-`admin_cidrs = []` creates no inbound administrator rule. Populate it only with trusted public ranges. Both management ports are prepared so either a Linux or Windows jump host can be selected; later compute should run only the intended service and can narrow the unused port. No internal public IPs or direct internet-originating management access to internal hosts are planned.
+`admin_cidrs = []` creates no inbound administrator rule. Populate it only with trusted public ranges. The Windows jump host accepts only administrator RDP; it initiates SSH/RDP internally. No internal public IPs or direct internet-originating management access to internal hosts are planned.
 
 DNS and OS firewall configuration still matter. An AD exercise needs explicitly designed DNS, Kerberos, LDAP, SMB and other domain traffic; this baseline does not yet enable domain joining. ICMP is not opened, so failed ping is not proof that SSH/RDP routing is broken.
 
@@ -55,9 +55,9 @@ DNS and OS firewall configuration still matter. An AD exercise needs explicitly 
 
 Shared bastion/Linux/Windows management security groups belong in `networking/`, and their IDs are outputs. Later EC2 configuration attaches them to the correct NICs. Workload-specific groups may live in `compute/`. Permissions from all attached security groups are combined, so an overly broad extra group can defeat the intended restriction.
 
-## Future compute integration
+## Independent compute integration
 
-Create a separate `compute/` Terraform root only when requested. Pass the output subnet/security IDs as explicit inputs or use an intentionally secured shared-state design. The current local state is not a multi-user state service.
+Use the three independent `compute/` roots documented in [compute lifecycle](compute.md). Pass the output subnet/security IDs as explicit inputs or use an intentionally secured shared-state design. The current local state is not a multi-user state service.
 
 - Linux bastion/server: `t3a.medium`, AMD x86-64, 2 vCPU, 4 GiB, 32 GiB OS disk.
 - Windows Server/jump host: `t3a.large`, AMD x86-64, 2 vCPU, 8 GiB, 128 GiB OS disk.
@@ -65,10 +65,12 @@ Create a separate `compute/` Terraform root only when requested. Pass the output
 - Set `cpu_credits = "standard"` and use the role-specific security groups.
 - Select appropriate x86-64 images and verify regional availability/quota; VM recommendations are not deployment-capacity guarantees.
 
-A Linux SSH bastion can tunnel RDP. A Windows jump host can provide a remote desktop and SSH client. This VM-based design is different from the managed Azure Bastion service; that paid service and its dedicated subnet are not part of this build.
+The implemented Windows jump host provides a remote desktop and SSH client. This VM-based design is different from the managed Azure Bastion service; that paid service and its dedicated subnet are not part of this build.
 
 ## State and isolation
 
 Each repository is an independent Git repository and Terraform root. A new clone has no knowledge of existing resources until supplied with the correct state/backend. Never run an unconnected second clone against the same intended deployment: it may create duplicates. Terraform state contains ownership mappings and potentially sensitive values, even when no passwords are currently defined.
 
 Both cloud networks use the same `/16`; connecting them or multiple identical student labs requires an explicit addressing/routing redesign. Tags identify ownership but do not enforce tenant isolation.
+
+Only external has an IPv6 subnet. Trusted administrator IPv6 prefixes use a separate RDP rule; the internal management paths remain IPv4. See [compute lifecycle](compute.md) for the concrete hosts and addresses.

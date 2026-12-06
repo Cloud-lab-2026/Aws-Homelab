@@ -46,3 +46,7 @@ Your private laptop address (for example `192.168.1.20`) is not your public admi
 The two cloud labs both use `172.16.0.0/16`. Keep them independent; ordinary peering/VPN connectivity cannot route overlapping address ranges without a redesign. Use a separate state and unique lab name per student. This configuration does not create student identity isolation inside a shared cloud account.
 
 Only perform security exercises against systems you own or have permission to test. The initial configuration creates empty subnets, with no vulnerable services or remote logins deployed.
+
+## Compute prerequisites
+
+The original network role does not automatically cover VM deployment. See [compute preparation](compute.md) for compute permissions, Windows licensing, image availability/Marketplace terms, SSH keys, administrator CIDRs for both IP families, and Python for lifecycle commands. These are verified before deployment, not assumed from schema validation.
