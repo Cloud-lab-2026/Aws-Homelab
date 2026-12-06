@@ -146,6 +146,6 @@ terraform plan -destroy -out=destroy.tfplan
 terraform show destroy.tfplan
 ```
 
-Review that the plan targets only your lab. Then run `terraform apply destroy.tfplan` to execute the reviewed teardown. If upgrading an older deployment, previously created NAT/public IP resources keep billing until a reviewed apply deletes them. Closing your terminal does not remove resources. See [cleanup and state handling](operations.md).
+Review that the plan targets only your lab. Then run `terraform apply destroy.tfplan` to execute the reviewed teardown. Closing your terminal does not remove resources. See [cleanup and state handling](operations.md).
 
 To update code later, return to the repository root, run `git status`, and then `git pull --ff-only`. Preserve local changes and `networking` state. Run `terraform init` and review a fresh plan after pulling.

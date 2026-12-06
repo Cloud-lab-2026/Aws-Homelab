@@ -67,7 +67,6 @@ gpg --verify awscliv2.zip.sig awscliv2.zip
 
 For ARM, change the signature URL to match the ARM archive. Compare the key fingerprint with AWS's guide and require a good signature. A notice that the key is not locally certified is different from a bad signature; fingerprint verification establishes that you selected AWS's key. Stop on a signature mismatch. Then install:
 
-
 ```bash
 unzip awscliv2.zip
 sudo ./aws/install
@@ -174,6 +173,6 @@ terraform plan -destroy -out=destroy.tfplan
 terraform show destroy.tfplan
 ```
 
-Review that the plan targets only your lab. Then run `terraform apply destroy.tfplan` to execute the reviewed teardown. If upgrading an older deployment, previously created NAT/public IP resources keep billing until a reviewed apply deletes them. Closing your terminal does not remove resources. See [cleanup and state handling](operations.md).
+Review that the plan targets only your lab. Then run `terraform apply destroy.tfplan` to execute the reviewed teardown. Closing your terminal does not remove resources. See [cleanup and state handling](operations.md).
 
 To update code later, return to the repository root, run `git status`, and then `git pull --ff-only`. Preserve local changes and `networking` state. Run `terraform init` and review a fresh plan after pulling.

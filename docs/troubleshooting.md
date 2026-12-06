@@ -25,7 +25,7 @@ Stop at the first failed step. Capture the exact error with account IDs or sensi
 | Ping fails but SSH works | ICMP is not allowed by the baseline; test the intended TCP port. |
 | AD domain join fails | Only SSH/RDP management is configured. Domain services require a separate explicit DNS/domain-port design. |
 | Destroy reports dependencies | Inspect later compute, NICs and manually added dependencies. Destroy dependent lab resources first, without removing unrelated infrastructure. |
-| Charges after closing the terminal | The new network baseline has no NAT/public IP costs. Resources from an older deployment keep billing until actually removed. Later VMs must be stopped to stop compute charges; retained disks still cost money. |
+| Charges after closing the terminal | The networking root has no standing resource charges. Jump-host public IPv4 and retained disks can still incur charges. VMs must be stopped to stop compute charges; retained disks still cost money. |
 
 ## Useful read-only checks
 

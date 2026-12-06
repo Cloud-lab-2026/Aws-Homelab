@@ -49,7 +49,7 @@ Run `terraform plan` after inspection. An unchanged plan and correct console ass
 
 When compute has been deployed, run these acceptance checks using its real outputs. Supply actual host IPs and keys from the selected compute stack. The jump-host compute stack provides the public access path subject to trusted administrator CIDRs.
 
-- General internet access from private hosts is not an acceptance criterion for this cost-minimal baseline. Only after an explicit connectivity addition, test Linux with `curl -I https://example.com` or Windows with `Test-NetConnection example.com -Port 443`.
+- General internet access from private hosts is not an acceptance criterion for this network configuration. Only after an explicit connectivity addition, test Linux with `curl -I https://example.com` or Windows with `Test-NetConnection example.com -Port 443`.
 - From the bastion, connect to internal Linux using `ssh USER@PRIVATE_IP`; verify login using the assigned key.
 - From a Windows bastion use `Test-NetConnection INTERNAL_WINDOWS_IP -Port 3389`, then test RDP with authorized credentials.
 - On the Windows jump host, use its SSH client to connect to Rocky and its RDP client to connect to the internal Windows Servers. See [compute lifecycle](compute.md) for key provisioning.

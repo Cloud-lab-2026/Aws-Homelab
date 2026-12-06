@@ -26,7 +26,7 @@ Each compute root reads `../../networking/terraform.tfstate` through `terraform_
 - AWS assigns a global /56 to the VPC and a /64 to external, with an IPv6 default route to the internet gateway. The jump instance requests one IPv6 address.
 - The jump host's IPv4/IPv6 must not be treated as stable addresses across a release/recreate. Connecting over IPv6 also requires an IPv6-capable administrator connection and a matching trusted IPv6 prefix.
 
-The public IPs requested for the jump host are an explicit exception to the earlier no-public-IP cost baseline. NAT remains absent. A Windows desktop license is distinct from VM capacity: the user selected Windows Server 2022 for the jump host to avoid Windows 11 BYOL/Dedicated Host cost. Windows Server licensing is included in the instance rate; this configuration does not deploy Windows 11 on AWS.
+The jump-host compute stack provides public IPv4 and IPv6. No NAT Gateway is provisioned. A Windows desktop license is distinct from VM capacity: the user selected Windows Server 2022 for the jump host to avoid Windows 11 BYOL/Dedicated Host cost. Windows Server licensing is included in the instance rate; this configuration does not deploy Windows 11 on AWS.
 
 ## 1. Prepare tools and credentials
 
