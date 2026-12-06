@@ -18,7 +18,7 @@ All other address ranges remain unallocated. The subnet names are labels; they d
 ## Traffic paths
 
 ```text
-Trusted admin public IP/32
+Trusted admin (future access path required)
           |
           | SSH or RDP, only to the bastion
           v
@@ -29,11 +29,11 @@ external subnet: future bastion
 internal-linux         internal-windows
 
 Outbound internet:
-internal subnets -> NAT Gateway in external -> Internet Gateway -> internet
-external host with explicit public IPv4 -> Internet Gateway -> internet
+internal subnets -> local routing only; no general internet egress
+external -> Internet Gateway route; no allocated public IPv4
 ```
 
-All three subnets use one configurable availability zone to keep a small teaching lab simple. A single NAT Gateway is not a multi-AZ high-availability design. Internal subnets share a route table with `0.0.0.0/0` to NAT; external has its own table with `0.0.0.0/0` to the internet gateway. The NAT Elastic IP cannot be used to log in to the bastion. Auto-assigned public IPv4 is disabled: the later bastion must explicitly request a public IPv4 or Elastic IP. A private-only host in external has no internet path in this design; place private hosts in an internal subnet.
+All three subnets use one configurable availability zone. Internal subnets share a route table containing only local VPC routing. External retains a default route to the internet gateway, which has no hourly gateway charge. No NAT Gateway or Elastic IP is created and automatic public IPv4 assignment is disabled. An external host without a public address also has no general IPv4 internet connectivity. Adding a public IPv4 later incurs charges and does not give internal hosts internet access.
 
 ## Security rules
 
@@ -42,12 +42,12 @@ All three subnets use one configurable availability zone to keep a small teachin
 | `admin_cidrs` | Future bastion | TCP 22 and TCP 3389 |
 | Future bastion | internal-linux | TCP 22 |
 | Future bastion | internal-windows | TCP 3389 |
-| Any lab role | Internet | Outbound IPv4 traffic |
+| Any lab role | Internet | Security rules allow outbound traffic; no private-host egress path is provisioned |
 | Other hosts/subnets | Internal hosts | No additional inbound allowance |
 
 Rules are stateful: replies to permitted connections do not need separate inbound ephemeral-port rules. The source of internal management rules is the bastion security group, not the entire external CIDR. Attach that group only to the bastion, otherwise other members gain the same access. AWS security groups attach to instance NICs, not subnets. The VPC default group is stripped of its default permissions. The default network ACL is left in place; explicit security groups implement the intended host policy.
 
-`admin_cidrs = []` creates no inbound administrator rule. Populate it only with trusted public ranges. Both management ports are prepared so either a Linux or Windows jump host can be selected; later compute should run only the intended service and can narrow the unused port. No internal public IPs or internet-originating management rules are planned.
+`admin_cidrs = []` creates no inbound administrator rule. Populate it only with trusted public ranges. Both management ports are prepared so either a Linux or Windows jump host can be selected; later compute should run only the intended service and can narrow the unused port. No internal public IPs or direct internet-originating management access to internal hosts are planned.
 
 DNS and OS firewall configuration still matter. An AD exercise needs explicitly designed DNS, Kerberos, LDAP, SMB and other domain traffic; this baseline does not yet enable domain joining. ICMP is not opened, so failed ping is not proof that SSH/RDP routing is broken.
 

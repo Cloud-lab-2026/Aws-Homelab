@@ -1,7 +1,6 @@
 output "vpc_id" { value = aws_vpc.lab.id }
 output "subnet_ids" { value = { for name, subnet in aws_subnet.lab : name => subnet.id } }
 output "security_group_ids" { value = { for name, group in aws_security_group.lab : name => group.id } }
-output "nat_public_ip" { value = aws_eip.nat.public_ip }
 output "availability_zone" { value = aws_subnet.lab["external"].availability_zone }
 output "route_table_ids" {
   value = { external = aws_route_table.external.id, internal = aws_route_table.internal.id }

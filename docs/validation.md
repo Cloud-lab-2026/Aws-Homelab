@@ -4,7 +4,11 @@
 
 Checked December 5, 2026 on a Linux x86-64 authoring workstation with Terraform **1.15.9**, using **hashicorp/aws 6.75.0**. Provider versions and signed checksums are recorded in `networking/.terraform.lock.hcl`.
 
-## Completed local checks
+## Cost-minimal revision — December 6, 2026
+
+Formatting, provider-schema validation and all three mocked tests passed after removing NAT/public IP provisioning. A resource-type inventory confirmed only baseline network/security resources remain, and AWS has no internal internet default route. Local Markdown targets and Bash syntax were checked. No real cloud plan, apply or deletion was performed. The December 5 installation and external-link checks below remain historical; workstation installers were not rerun for this revision.
+
+## Completed original local checks
 
 - Terraform formatting, including test files.
 - Provider initialization without a cloud backend.

@@ -124,9 +124,9 @@ terraform plan -out=lab.tfplan
 terraform show lab.tfplan
 ```
 
-Review every resource and the account/region. Expect new networking resources, NAT, a public IP, and security controls; **no VMs or disks**. A fresh build should not destroy unrelated resources. A plan is not a deployment. Binary plan files may contain sensitive values and are ignored by Git.
+Review every resource and the account/region. Expect the network, three subnets, routing and security controls; **no NAT Gateway, allocated public IP, VMs or disks**. A fresh build should not destroy unrelated resources. A plan is not a deployment. Binary plan files may contain sensitive values and are ignored by Git.
 
-Only when ready to incur the documented charges:
+Only when ready to create the reviewed lab resources:
 
 ```powershell
 terraform apply lab.tfplan
@@ -144,6 +144,6 @@ terraform plan -destroy -out=destroy.tfplan
 terraform show destroy.tfplan
 ```
 
-Review that the plan targets only your lab. Then run `terraform apply destroy.tfplan` to execute the reviewed teardown. NAT and public IP charges continue until their resources are removed; closing your terminal does not stop them. See [cleanup and state handling](operations.md).
+Review that the plan targets only your lab. Then run `terraform apply destroy.tfplan` to execute the reviewed teardown. If upgrading an older deployment, previously created NAT/public IP resources keep billing until a reviewed apply deletes them. Closing your terminal does not remove resources. See [cleanup and state handling](operations.md).
 
 To update code later, return to the repository root, run `git status`, and then `git pull --ff-only`. Preserve local changes and `networking` state. Run `terraform init` and review a fresh plan after pulling.

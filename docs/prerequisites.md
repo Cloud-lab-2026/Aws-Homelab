@@ -27,7 +27,7 @@ For a new standalone setup, the account administrator can follow [Enable IAM Ide
 
 Record the access portal/start URL, Identity Center region, 12-digit sandbox account ID and assigned role/permission-set name. The Identity Center region can differ from the lab's `us-east-2` region. The OS guides use browser-based SSO and temporary credentials. If a classroom platform supplies temporary credentials instead, use its documented CLI export procedure, including the session token; do not create long-lived access keys just to follow this guide.
 
-Create a cost budget in **Billing and Cost Management → Budgets** and enable notifications. Budgets are alerts, not automatic spending caps. Check permissions and quotas for VPC, subnets, route tables, internet/NAT gateways, Elastic IPs, security groups and tags, plus availability-zone discovery. This build does not create IAM users or policies.
+Create a cost budget in **Billing and Cost Management → Budgets** and enable notifications. Budgets are alerts, not automatic spending caps. Check permissions and quotas for VPC, subnets, route tables, internet gateways, security groups and tags, plus availability-zone discovery. This build does not create IAM users or policies.
 
 ## 4. Obtain these values
 

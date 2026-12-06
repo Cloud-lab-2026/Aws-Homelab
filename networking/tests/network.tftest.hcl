@@ -15,8 +15,8 @@ run "routing_and_management_boundaries" {
     error_message = "Exactly three subnets should exist and public IP allocation must be explicit."
   }
   assert {
-    condition     = aws_route.external_internet.gateway_id == aws_internet_gateway.lab.id && aws_route.internal_internet.nat_gateway_id == aws_nat_gateway.lab.id && aws_nat_gateway.lab.subnet_id == aws_subnet.lab["external"].id && aws_route_table_association.lab["external"].route_table_id == aws_route_table.external.id && aws_route_table_association.lab["internal-linux"].route_table_id == aws_route_table.internal.id && aws_route_table_association.lab["internal-windows"].route_table_id == aws_route_table.internal.id
-    error_message = "External must route through IGW and internal subnets through external NAT."
+    condition     = aws_route.external_internet.gateway_id == aws_internet_gateway.lab.id && aws_route_table_association.lab["external"].route_table_id == aws_route_table.external.id && aws_route_table_association.lab["internal-linux"].route_table_id == aws_route_table.internal.id && aws_route_table_association.lab["internal-windows"].route_table_id == aws_route_table.internal.id
+    error_message = "External must use IGW; internal subnets must retain their separate route table."
   }
   assert {
     condition     = length(aws_vpc_security_group_ingress_rule.admin_bastion) == 0 && alltrue([for r in aws_vpc_security_group_ingress_rule.bastion_internal : r.referenced_security_group_id == aws_security_group.lab["bastion"].id]) && aws_vpc_security_group_ingress_rule.bastion_internal["internal-linux"].from_port == 22 && aws_vpc_security_group_ingress_rule.bastion_internal["internal-windows"].from_port == 3389
@@ -24,7 +24,7 @@ run "routing_and_management_boundaries" {
   }
   assert {
     condition     = length(aws_vpc_security_group_egress_rule.internet) == 3 && alltrue([for r in aws_vpc_security_group_egress_rule.internet : r.cidr_ipv4 == "0.0.0.0/0" && r.ip_protocol == "-1"])
-    error_message = "All three roles must have outbound IPv4 access."
+    error_message = "All three roles must permit outbound IPv4 at the security-group layer; routing is separate."
   }
 }
 run "trusted_admin" {

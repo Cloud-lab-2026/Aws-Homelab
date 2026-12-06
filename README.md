@@ -2,7 +2,7 @@
 
 A new, reproducible cloud lab for college security students in **US East (Ohio), `us-east-2`**. This repository creates its own network from scratch. It does not require an existing VNet/VPC, subnet, gateway, VM, or Terraform state backend.
 
-**Current build: networking only.** The VM sizes below are recommendations for the later compute build; no VMs, passwords, keys, or OS disks are created here. Applying the networking configuration creates a paid NAT Gateway and public IP even before VMs exist.
+**Current build: networking only.** The VM sizes below are recommendations for the later compute build; no VMs, passwords, keys, or OS disks are created here. The baseline creates no NAT Gateway, public IP, VM, disk, or paid connectivity service. Private hosts have no general internet access by default.
 
 ## Start here
 
@@ -23,9 +23,11 @@ A new, reproducible cloud lab for college security students in **US East (Ohio),
 | `internal-windows` | `172.16.20.0/24` | Future Windows hosts |
 | Remaining space | Unallocated within the `/16` | Reserved for later exercises |
 
-All three subnets support outbound internet access. Only the future bastion can initiate SSH (TCP 22) into Linux and RDP (TCP 3389) into Windows. Trusted administrator public CIDRs control entry to the bastion; the default empty list opens no inbound administration. Other internal inbound traffic is blocked until an exercise explicitly adds it.
+Outbound traffic is permitted by security rules, but no internet egress service is provisioned for private hosts. Only the future bastion can initiate SSH (TCP 22) into Linux and RDP (TCP 3389) into Windows. Trusted administrator public CIDRs control entry to the bastion; the default empty list opens no inbound administration. Other internal inbound traffic is blocked until an exercise explicitly adds it.
 
-Internal subnets use NAT Gateway; the external subnet uses the internet gateway. A future external host needs an explicit public IPv4 address to access the internet directly. Public IP auto-assignment is disabled.
+Internal subnets have local routing only. External retains a route to the no-hourly-charge internet gateway, but no public IPv4 is allocated and auto-assignment remains disabled. Internet access for a future external host requires a separately costed connectivity choice.
+
+**Cost priority:** no paid connectivity services by default. The empty-network baseline is estimated at **$0/month** for the resources it provisions, before usage or account-specific services. Use only the VMs needed for an exercise and stop/deallocate them afterward. See [pricing assumptions](docs/pricing.md).
 
 ## Recommended AMD VM defaults and estimated prices
 
@@ -54,7 +56,7 @@ networking/                Independent Terraform root; run Terraform here
   variables.tf             Inputs, subnet map and tags
   main.tf                  New resource group/VNet or VPC
   subnets.tf               Three empty subnets
-  routing.tf               Internet routing and NAT
+  routing.tf               Minimal routing; no NAT or allocated public IP
   security.tf              NSGs/security groups and bastion management rules
   outputs.tf               IDs for later compute integration
   terraform.tfvars.example Safe starting values; copy to ignored terraform.tfvars

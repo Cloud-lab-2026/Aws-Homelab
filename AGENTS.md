@@ -9,10 +9,14 @@ This is a new AWS student security lab. Create only explicitly requested resourc
 - Linux bastion and Linux servers: **`t3a.medium`**, AMD x86-64, 2 vCPU, 4 GiB RAM, **32 GiB** OS disk.
 - Windows Server and Windows jump host: **`t3a.large`**, AMD x86-64, 2 vCPU, 8 GiB RAM, **128 GiB** OS disk.
 - Storage: **encrypted `gp3`, 3,000 IOPS, 125 MiB/s**. No extra data disks by default. Use 64 GiB Linux only when the exercise justifies it.
-- Explicitly set EC2 `credit_specification { cpu_credits = "standard" }`. Attach the output role security groups to the appropriate EC2 NICs; only bastion receives the bastion group and public IPv4.
-- All zones have outbound internet; internal hosts receive no public IP. Management into Linux/Windows is only from the bastion on TCP 22/3389 respectively. Do not open management to `0.0.0.0/0`.
+- Explicitly set EC2 `credit_specification { cpu_credits = "standard" }`. Attach the output role security groups to the appropriate EC2 NICs; only the bastion receives the bastion group. No public IPv4 is allocated by default.
+- Security rules permit outbound traffic, but private hosts have no general internet path. Do not claim security-group/NSG egress alone provides internet connectivity. Management into Linux/Windows is only from the bastion on TCP 22/3389 respectively. Do not open management to `0.0.0.0/0`.
 - Default admin CIDRs are empty. Ask for real trusted CIDRs or leave disabled; never treat documentation example IPs as real inputs.
 - Check regional SKU availability and quota before applying compute. Explain a necessary substitution and cost; do not silently change agreed defaults.
+
+## Cost policy
+
+Minimize recurring costs. Do not add managed NAT, public IPs, managed bastion/VPN, paid endpoints, paid logging/security services, extra disks, or always-on compute by default. Preserve the agreed AMD VM and disk recommendations; deploy only the hosts needed for an exercise, and stop/deallocate them between sessions. Explain and cost any connectivity addition before implementation. No general private-host internet access is promised by this baseline.
 
 ## Workflow and documentation
 
