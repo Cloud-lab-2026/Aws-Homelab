@@ -20,10 +20,10 @@ A new, reproducible cloud lab for college security students in **US East (Ohio),
 
 | Network / subnet | Address range | Purpose |
 |---|---|---|
-| VPC | `172.16.0.0/16` | One student's or team's independent lab |
-| `external` | `172.16.0.0/24` | Windows jump host |
-| `internal-linux` | `172.16.10.0/24` | Three Rocky Linux hosts |
-| `internal-windows` | `172.16.20.0/24` | Server 2019 / 2022 / 2025 |
+| VPC | `172.17.0.0/16` | One student's or team's independent lab |
+| `external` | `172.17.0.0/24` | Windows jump host |
+| `internal-linux` | `172.17.10.0/24` | Three Rocky Linux hosts |
+| `internal-windows` | `172.17.20.0/24` | Server 2019 / 2022 / 2025 |
 | Remaining space | Unallocated within the `/16` | Reserved for later exercises |
 
 Outbound traffic is permitted by security rules, but no internet egress service is provisioned for private hosts. Only the jump host can initiate SSH (TCP 22) into Linux and RDP (TCP 3389) into Windows. Trusted administrator public CIDRs control entry to the bastion; the default empty list opens no inbound administration. Other internal inbound traffic is blocked until an exercise explicitly adds it.
@@ -83,3 +83,7 @@ The student walkthroughs use HTTPS: `https://github.com/Cloud-lab-2026/Aws-Homel
 ## Validation status
 
 See [validation record](docs/validation.md) for checks actually performed. Static Terraform validation does not verify subscription/account permissions, region capacity, or live connectivity. No cloud deployment is implied by this documentation.
+
+[Remote access guide](docs/remote-access.md): Windows jump host, optional Linux WireGuard/Tailscale access, and optional Azure–AWS WireGuard routing.
+
+**Existing deployments:** changing the primary VPC CIDR from `172.16.0.0/16` to `172.17.0.0/16` requires replacement. Back up lab data, destroy dependent compute with reviewed plans, then rebuild networking and compute. Do not delete state or apply this network replacement under running workloads. New deployments use 172.17 directly.

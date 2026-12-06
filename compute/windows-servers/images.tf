@@ -30,5 +30,5 @@ data "aws_ami" "os" {
 }
 locals {
   hosts     = { for year in var.enabled_servers : year => lookup(var.ami_ids, year, data.aws_ami.os[year].id) }
-  addresses = { "2019" = "172.16.20.19", "2022" = "172.16.20.22", "2025" = "172.16.20.25" }
+  addresses = { "2019" = "172.17.20.19", "2022" = "172.17.20.22", "2025" = "172.17.20.25" }
 }

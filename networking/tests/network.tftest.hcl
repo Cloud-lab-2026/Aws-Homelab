@@ -47,3 +47,45 @@ run "reject_world_open_ipv6" {
   variables { admin_ipv6_cidrs = ["::/0"] }
   expect_failures = [var.admin_ipv6_cidrs]
 }
+
+run "remote_access_disabled_by_default" {
+  command = plan
+  assert {
+    condition     = length(aws_security_group.linux_bastion) == 0 && length(aws_route.azure) == 0 && aws_vpc.lab.cidr_block == "172.17.0.0/16" && aws_subnet.lab["internal-linux"].cidr_block == "172.17.10.0/24"
+    error_message = "Optional access and routes must stay disabled; address plan must match the cloud."
+  }
+}
+run "wireguard_site_routing" {
+  command = plan
+  variables {
+    enable_linux_bastion_access    = true
+    wireguard_client_cidrs         = ["203.0.113.20/32"]
+    enable_site_to_site            = true
+    wireguard_network_interface_id = "eni-0123456789abcdef0"
+
+  }
+  assert {
+    condition     = length(aws_route.azure) == 2 && alltrue([for r in aws_route.azure : r.destination_cidr_block == "172.16.0.0/16" && r.network_interface_id == "eni-0123456789abcdef0"]) && alltrue([for r in aws_vpc_security_group_ingress_rule.wireguard : r.ip_protocol == "udp" && r.from_port == 51820 && r.to_port == 51820]) && length(aws_vpc_security_group_ingress_rule.site_management) == 4 && alltrue([for r in aws_vpc_security_group_ingress_rule.site_management : contains(["172.16.0.10/32", "172.16.0.11/32"], r.cidr_ipv4)])
+    error_message = "Site routes and WireGuard rules must use the exact router, peer range and management ports."
+  }
+}
+run "reject_world_open_wireguard" {
+  command = plan
+  variables { wireguard_client_cidrs = ["0.0.0.0/0"] }
+  expect_failures = [var.wireguard_client_cidrs]
+}
+run "reject_site_without_router" {
+  command = plan
+  variables { enable_site_to_site = true }
+  expect_failures = [var.enable_site_to_site]
+}
+
+run "reject_site_without_eni" {
+  command = plan
+  variables {
+    enable_site_to_site         = true
+    enable_linux_bastion_access = true
+    wireguard_client_cidrs      = ["203.0.113.20/32"]
+  }
+  expect_failures = [var.wireguard_network_interface_id]
+}

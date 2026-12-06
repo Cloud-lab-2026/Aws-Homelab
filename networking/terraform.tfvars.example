@@ -8,3 +8,11 @@ admin_cidrs = []
 
 # Optional trusted IPv6 address/prefix for inbound jump-host RDP.
 admin_ipv6_cidrs = []
+
+# Optional Linux VPN bastion rules only; see docs/remote-access.md.
+enable_linux_bastion_access = false
+wireguard_client_cidrs = []
+
+# Optional cross-cloud routing; configure both Linux routers first.
+enable_site_to_site = false
+wireguard_network_interface_id = ""

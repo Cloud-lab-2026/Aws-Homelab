@@ -6,7 +6,7 @@
 
 | Terraform root | Machines | Network | Default size / OS disk |
 |---|---|---|---|
-| `networking/` | No VMs | 172.16.0.0/16; three subnets | No NAT or allocated public IP |
+| `networking/` | No VMs | 172.17.0.0/16; three subnets | No NAT or allocated public IP |
 | `compute/windows-servers/` | One Server 2019, one Server 2022, one Server 2025; graphical desktop images | internal-windows | t3a.large / 128 GiB gp3 each |
 | `compute/rocky-linux/` | rocky01, rocky02, rocky03; Rocky Linux 9 | internal-linux | t3a.medium / 32 GiB gp3 each |
 | `compute/jump-host/` | One Windows Server 2022 Desktop Experience | external | t3a.large / 128 GiB gp3 |
@@ -15,18 +15,9 @@ The network is a prerequisite, but no compute root depends on another compute ro
 
 Each compute root reads `../../networking/terraform.tfstate` through `terraform_remote_state`. Run commands from this repository root with `-chdir` as shown. For a relocated state file, set the root's `network_state_path` to its absolute path. For a remote backend, explicitly adapt the data source rather than pretending a local state copy is current. Read access to a state file exposes its full contents; secure all states. Account/region/tags come from networking, so this build does not silently choose another account.
 
-## Network and access behavior
+## Remote access
 
-- Jump host private IPv4: `172.16.0.10`.
-- Windows Server addresses: `172.16.20.19`, `.22`, `.25` for 2019/2022/2025.
-- Rocky addresses: `172.16.10.11`, `.12`, `.13`.
-- Jump host to Linux: TCP 22. Jump host to Windows: TCP 3389. Use **private IPv4** for these connections.
-- Inbound jump-host RDP is restricted to networking's `admin_cidrs` (IPv4) and `admin_ipv6_cidrs` (IPv6). At least one trusted range is required for a public jump host. Neither `0.0.0.0/0` nor `::/0` is accepted. SSH server access into the jump host is not opened; it uses an SSH client.
-- Only external is dual-stack. Internal hosts have no attached public IPs and no IPv6 assignment. They have no general internet egress because no NAT is provisioned. Package updates and software downloads need an explicit later design; cloud-init does not download packages.
-- AWS assigns a global /56 to the VPC and a /64 to external, with an IPv6 default route to the internet gateway. The jump instance requests one IPv6 address.
-- The jump host's IPv4/IPv6 must not be treated as stable addresses across a release/recreate. Connecting over IPv6 also requires an IPv6-capable administrator connection and a matching trusted IPv6 prefix.
-
-The jump-host compute stack provides public IPv4 and IPv6. No NAT Gateway is provisioned. A Windows desktop license is distinct from VM capacity: the user selected Windows Server 2022 for the jump host to avoid Windows 11 BYOL/Dedicated Host cost. Windows Server licensing is included in the instance rate; this configuration does not deploy Windows 11 on AWS.
+See [remote access](remote-access.md) for addresses, credentials, Windows jump-host access, WireGuard, Tailscale and optional cross-cloud routing.
 
 ## 1. Prepare tools and credentials
 
@@ -36,15 +27,7 @@ The optional cross-platform lifecycle helper needs **Python 3.9+**: [Windows ins
 
 For public-key input, create an **RSA** key with `ssh-keygen -t rsa -b 3072 -f PATH_TO_NEW_KEY`. Choose a new filename and protect the private key; never overwrite an existing key. AWS Windows uses RSA to encrypt its generated Administrator password. Use separate keys for Windows password recovery and Rocky administration if desired. A key name in AWS is not the private key.
 
-To SSH *from the jump host*, generate the Rocky SSH key **on the jump host** and supply only its `.pub` contents to the Rocky stack before building it. For example, in jump-host PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force "$HOME\.ssh" | Out-Null
-ssh-keygen -t rsa -b 3072 -f "$HOME\.ssh\lab-rocky"
-Get-Content "$HOME\.ssh\lab-rocky.pub"
-```
-
-Copy only that public text to the Terraform workstation. Do not paste private keys into Terraform, user data, source control or RDP clipboard. The jump host's private key stays there. Independent creation of Rocky remains supported if you supply a suitable public key in advance. Changing an AWS key-pair definition does not reliably rotate an existing guest's authorized keys; rotate inside the guest or intentionally rebuild.
+Prepare the [SSH keys for your selected access method](remote-access.md#ssh-keys) before applying Rocky Linux.
 
 ## 2. Apply the network update
 
@@ -135,26 +118,7 @@ Each block affects only that root's state/resources. `enabled_servers` can selec
 
 ## 6. Connect and verify
 
-Use the jump's current public IPv4 for RDP (`mstsc /v:ADDRESS` on Windows), or bracket the IPv6 literal (`mstsc /v:[IPv6_ADDRESS]`). Your public source must match the trusted networking input; default empty CIDR lists intentionally block public jump deployment.
-
-AWS generates each Windows VM's Administrator password. Retrieve it using that stack's instance ID and the corresponding RSA private key, kept on your workstation:
-
-```text
-aws ec2 get-password-data --region us-east-2 --instance-id REPLACE_INSTANCE_ID --priv-launch-key PATH_TO_PRIVATE_KEY
-```
-
-Wait several minutes for first-boot EC2Launch initialization if PasswordData is empty. Run this in a private terminal; the decrypted password is sensitive and must not be logged or committed. The jump's startup script enables RDP and installs OpenSSH Client through Windows servicing; its public connection supports the download. Internal Windows scripts do not fetch packages. Diagnose startup logs if client installation fails; RDP configuration runs first.
-
-From the jump host:
-
-```powershell
-Test-NetConnection 172.16.10.11 -Port 22
-Test-NetConnection 172.16.20.19 -Port 3389
-ssh rocky@172.16.10.11
-mstsc /v:172.16.20.19
-```
-
-Repeat for all six internal addresses. Use the SSH key generated on the jump; the AWS Rocky default account is `rocky`, Azure uses `labadmin`. Confirm each OS version (`Get-ComputerInfo` or `cat /etc/rocky-release`). Test that a non-jump host cannot initiate internal SSH/RDP. Do not expect general internet access from the internal AWS hosts: no NAT was added. Windows activation/updates may require additional connectivity; test activation and document any missing dependency before class.
+Follow the [remote-access connection and acceptance checks](remote-access.md).
 
 ## 7. Stop, start and inspect without destroying disks
 

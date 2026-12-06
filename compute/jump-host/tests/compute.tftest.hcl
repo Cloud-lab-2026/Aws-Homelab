@@ -11,6 +11,10 @@ variables {
 run "default_topology" {
   command = plan
   assert {
+    condition     = aws_instance.vm["jump"].private_ip == "172.17.0.10"
+    error_message = "AWS VMs must use the 172.17 address plan."
+  }
+  assert {
     condition     = length(aws_instance.vm) == 1 && aws_instance.vm["jump"].associate_public_ip_address && aws_instance.vm["jump"].ipv6_address_count == 1 && aws_instance.vm["jump"].instance_initiated_shutdown_behavior == "stop" && aws_instance.vm["jump"].credit_specification[0].cpu_credits == "standard"
     error_message = "Default VM count, address isolation, disk or credit policy is incorrect."
   }

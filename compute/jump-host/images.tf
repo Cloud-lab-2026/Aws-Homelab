@@ -20,5 +20,5 @@ variable "ami_id" {
 }
 locals {
   hosts     = { jump = coalesce(var.ami_id, data.aws_ami.os.id) }
-  addresses = { jump = "172.16.0.10" }
+  addresses = { jump = "172.17.0.10" }
 }

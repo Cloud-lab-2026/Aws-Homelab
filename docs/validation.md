@@ -48,3 +48,7 @@ No existing cloud infrastructure was inspected or modified. Follow the deploymen
 ## Network pricing and documentation check — December 6, 2026
 
 Inventoried Terraform network resources across all four roots and checked official provider pricing. Standalone networking resources have no standing charge; compute-associated public IPv4 and applicable transfer charges prevent a zero-cost claim for the full lab. See [network cost verification](pricing.md#network-cost-verification--december-6-2026). No Terraform configuration or cloud resources were changed.
+
+## Remote access and cross-cloud routing — December 6, 2026
+
+Provider-schema validation passed for the changed networking configuration. 14 mocked Terraform runs passed across the changed roots (9 networking and 5 compute runs). Coverage includes disabled-by-default VPN rules, WireGuard UDP 51820 restrictions, rejection of world-open inputs, cross-cloud route targets and remote management boundaries plus exact AWS VM addresses in 172.17.0.0/16. Formatting, local documentation links and Bash code-block syntax were checked. The optional Linux bastions remain documentation-only; no WireGuard/Tailscale install, cloud apply or live tunnel verification was performed. No push is authorized.

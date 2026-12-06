@@ -6,7 +6,7 @@ data "aws_availability_zones" "available" {
   }
 }
 resource "aws_vpc" "lab" {
-  cidr_block                       = "172.16.0.0/16"
+  cidr_block                       = "172.17.0.0/16"
   assign_generated_ipv6_cidr_block = true
   enable_dns_support               = true
   enable_dns_hostnames             = true

@@ -11,6 +11,10 @@ variables {
 run "default_topology" {
   command = plan
   assert {
+    condition     = toset([for vm in aws_instance.vm : vm.private_ip]) == toset(["172.17.20.19", "172.17.20.22", "172.17.20.25"])
+    error_message = "AWS VMs must use the 172.17 address plan."
+  }
+  assert {
     condition     = length(aws_instance.vm) == 3 && alltrue([for vm in aws_instance.vm : !vm.associate_public_ip_address && vm.ipv6_address_count == 0 && vm.root_block_device[0].encrypted && vm.credit_specification[0].cpu_credits == "standard"])
     error_message = "Default VM count, address isolation, disk or credit policy is incorrect."
   }

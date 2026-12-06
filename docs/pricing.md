@@ -79,3 +79,7 @@ Sources: [VPC pricing](https://aws.amazon.com/vpc/pricing/), [VPC baseline prici
 Public IPv4 is released when the instance stops; no Elastic IP is allocated. All three subnets use the same Availability Zone, so private-address traffic between the lab VMs avoids cross-AZ transfer. Internet egress can be billable. Internal hosts have no general internet route.
 
 No managed NAT, load balancer, VPN gateway, managed bastion, peering, paid endpoint, flow-log destination or paid network-monitoring service is declared. This is a source/configuration and published-pricing check, not an audit of deployed resources or an account bill. VM and disk charges are separate.
+
+## Optional Linux VPN bastion
+
+The documented Linux bastion adds one VM using the Linux default size, a 32-GiB disk and a public IPv4 for the WireGuard endpoint. It is not part of the seven-host totals and is not automatically provisioned. Enabling the optional NSG/SG rules and static routes adds no standing network-resource fee; cross-cloud traffic, public IPv4, VM and storage are billable. Tailscale plan eligibility must be checked separately. See [remote access](remote-access.md).

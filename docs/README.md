@@ -17,3 +17,5 @@ These instructions begin with a clean workstation and a new lab. Choose one work
 | [Validation](validation.md) | What was tested and what still requires a real cloud deployment |
 
 Recommended order: prerequisites → your OS setup guide → architecture → operations. Read pricing before `apply`. No prior Git, Terraform or cloud CLI installation is assumed.
+
+[Remote access guide](remote-access.md): Windows jump host, optional Linux WireGuard/Tailscale access, and optional Azure–AWS WireGuard routing.

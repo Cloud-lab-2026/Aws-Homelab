@@ -31,9 +31,9 @@ variable "admin_cidrs" {
 
 locals {
   subnets = {
-    external         = "172.16.0.0/24"
-    internal-linux   = "172.16.10.0/24"
-    internal-windows = "172.16.20.0/24"
+    external         = "172.17.0.0/24"
+    internal-linux   = "172.17.10.0/24"
+    internal-windows = "172.17.20.0/24"
   }
   tags = {
     Project     = var.lab_name

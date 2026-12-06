@@ -47,16 +47,7 @@ Run `terraform plan` after inspection. An unchanged plan and correct console ass
 
 ## Connectivity checks after compute is added
 
-When compute has been deployed, run these acceptance checks using its real outputs. Supply actual host IPs and keys from the selected compute stack. The jump-host compute stack provides the public access path subject to trusted administrator CIDRs.
-
-- General internet access from private hosts is not an acceptance criterion for this network configuration. Only after an explicit connectivity addition, test Linux with `curl -I https://example.com` or Windows with `Test-NetConnection example.com -Port 443`.
-- From the bastion, connect to internal Linux using `ssh USER@PRIVATE_IP`; verify login using the assigned key.
-- From a Windows bastion use `Test-NetConnection INTERNAL_WINDOWS_IP -Port 3389`, then test RDP with authorized credentials.
-- On the Windows jump host, use its SSH client to connect to Rocky and its RDP client to connect to the internal Windows Servers. See [compute lifecycle](compute.md) for key provisioning.
-- Verify a non-bastion host cannot initiate the same internal management connection. Test Windows-to-Linux SSH or Linux-to-Windows RDP and expect failure unless later exercises explicitly authorize them.
-- Confirm internal hosts have no public IPs. Test admin entry from an approved source; do not broaden rules to the whole internet to troubleshoot.
-
-Host firewalls, SSH/RDP services and credentials must also be configured. Ping is not an appropriate standalone acceptance test because ICMP is not permitted by this baseline.
+Use the [remote-access guide](remote-access.md) for all connection procedures, VPN setup and acceptance tests.
 
 ## State, updates and recovery
 
@@ -67,10 +58,6 @@ Use one operator and one state for a deployment. For team collaboration, explici
 Before pulling updates, run `git status`. Preserve your work; do not use destructive reset commands. After pulling, run `terraform init`, `validate` and review a new plan. Use `init -upgrade` only for an intentional provider update, then review and commit the lock-file change.
 
 If an apply partially fails, preserve state, read the error and check cloud resources. Fix the underlying permission/quota/configuration issue and rerun `plan`; do not rerun from a new empty clone. Lost state requires careful recovery/import, not blind recreation.
-
-## Upgrade from the original NAT-based build
-
-Use the original deployment state. Back it up securely, then run `terraform plan -out=remove-nat.tfplan` and `terraform show remove-nat.tfplan`. The plan should remove only the lab NAT/public IP resources and their associations (plus the internal NAT route on AWS). Review for unexpected replacements. Existing host internet sessions through NAT will stop working. Apply that saved plan only when ready for this connectivity change. Do not use `terraform state rm`: that would leave paid resources running. No live infrastructure was changed while preparing this update.
 
 ## Cleanup
 

@@ -5,7 +5,7 @@
 This is a new AWS student security lab. Create only explicitly requested resources. Networking and shared security controls are in `networking/`. Three independent roots exist under `compute/windows-servers`, `compute/rocky-linux`, and `compute/jump-host`, each with its own state and a read-only dependency on networking outputs. Never combine their state or introduce cross-compute dependencies. Do not invent existing infrastructure, credentials, remote URLs, account IDs, or state backends.
 
 - Region: `us-east-2`.
-- Network: `172.16.0.0/16`; external `172.16.0.0/24`, Linux `172.16.10.0/24`, Windows `172.16.20.0/24`; leave other address space unallocated.
+- Network: `172.17.0.0/16`; external `172.17.0.0/24`, Linux `172.17.10.0/24`, Windows `172.17.20.0/24`; leave other address space unallocated.
 - Linux bastion and Linux servers: **`t3a.medium`**, AMD x86-64, 2 vCPU, 4 GiB RAM, **32 GiB** OS disk.
 - Windows Server and Windows jump host: **`t3a.large`**, AMD x86-64, 2 vCPU, 8 GiB RAM, **128 GiB** OS disk.
 - Storage: **encrypted `gp3`, 3,000 IOPS, 125 MiB/s**. No extra data disks by default. Use 64 GiB Linux only when the exercise justifies it.
@@ -33,3 +33,7 @@ The user has requested no pushes until explicitly authorized. Keep subsequent ch
 ## Compute requirements
 
 Maintain one Server 2019/2022/2025 each, three Rocky Linux 9 VMs, and the approved external jump host. Azure jump is Windows 11 with eligibility confirmation; AWS jump is Windows Server 2022 per user decision. Only external is dual-stack. Preserve network source restrictions (SSH/RDP from jump only) and trusted IPv4/IPv6 admin RDP rules. Keep lifecycle commands documented in docs/compute.md. Azure stop-release deletes only jump public IPs through a reviewed Terraform plan; AWS uses auto-assigned IPv4 released on stop. No automatic cloud deployment or push is authorized by documentation maintenance.
+
+## Optional remote access
+
+Keep the optional Linux bastion as documentation only unless provisioning is explicitly requested. Its private IP ends in `.0.11`; the Windows jump remains `.0.10`. Optional WireGuard and site-to-site rules live in networking and default off. Azure remains 172.16.0.0/16 and AWS is 172.17.0.0/16. Keep all access procedures in docs/remote-access.md. The site link uses preserved source addresses, not SNAT, and permits remote jump-host SSH/RDP only. No push or cloud apply is authorized.

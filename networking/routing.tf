@@ -1,4 +1,5 @@
-# No NAT Gateway or Elastic IP. Internal route table has local routing only.
+# No NAT Gateway or Elastic IP. Internal routing is local-only by default.
+# Optional cross-cloud routes are defined in site-to-site.tf.
 resource "aws_internet_gateway" "lab" {
   vpc_id = aws_vpc.lab.id
   tags   = { Name = var.lab_name }

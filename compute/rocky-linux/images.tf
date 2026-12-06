@@ -33,5 +33,5 @@ variable "enabled_servers" {
 }
 locals {
   hosts     = { for name in var.enabled_servers : name => coalesce(var.ami_id, data.aws_ami.os.id) }
-  addresses = { rocky01 = "172.16.10.11", rocky02 = "172.16.10.12", rocky03 = "172.16.10.13" }
+  addresses = { rocky01 = "172.17.10.11", rocky02 = "172.17.10.12", rocky03 = "172.17.10.13" }
 }
