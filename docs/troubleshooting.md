@@ -8,7 +8,7 @@ Stop at the first failed step. Capture the exact error with account IDs or sensi
 |---|---|
 | `git`, `terraform`, or cloud CLI not found | Reopen the terminal after installation. Windows: `Get-Command terraform`; Linux: `command -v terraform`. Verify the installation directory is in PATH. |
 | Download or provider installation fails | Check DNS, proxy and HTTPS access to the official vendor and Terraform Registry. Do not disable TLS verification. Retry `terraform init` after resolving access. |
-| Clone URL does not resolve | `REPLACE_WITH_...` is a placeholder. Obtain the real URL; there is no published remote yet. |
+| Clone URL does not resolve | Use the GitHub URL in the README; check spelling, connectivity and repository access. |
 | Private Git clone denied | Authenticate to the Git host separately from the cloud. Check repository access and supported credential-helper/SSH setup. |
 | `terraform.tfvars` not read on Windows | Ensure Notepad did not save `terraform.tfvars.txt`; enable file-extension display. |
 | “No configuration files” | Change into the repository's `networking/` directory. |

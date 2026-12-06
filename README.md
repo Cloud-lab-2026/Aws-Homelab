@@ -65,9 +65,11 @@ docs/                      Setup, architecture, pricing and operation guides
 
 Each clone has local Terraform state in `networking/` initially. Do not operate the same deployment from multiple independent clones. A shared state backend is a later, explicit setup step, documented in [operations](docs/operations.md).
 
-## Repository URL placeholder
+## GitHub repository
 
-Remote publishing is intentionally deferred. The walkthroughs use `REPLACE_WITH_AWS_REPOSITORY_CLONE_URL`; obtain the real clone URL when this repository is published. Until then, use the local folder supplied by your instructor. Do not paste credentials into clone URLs. No remote is configured by this build.
+[Cloud-lab-2026/Aws-Homelab](https://github.com/Cloud-lab-2026/Aws-Homelab)
+
+The student walkthroughs use HTTPS: `https://github.com/Cloud-lab-2026/Aws-Homelab.git`. The maintainer SSH remote is `git@github.com:Cloud-lab-2026/Aws-Homelab.git`. Never include credentials in a clone URL.
 
 ## Validation status
 

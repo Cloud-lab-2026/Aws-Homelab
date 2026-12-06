@@ -93,12 +93,12 @@ Expect `Account`, `Arn` and `UserId`; verify the sandbox account and record its 
 
 ## 5. Clone the repository
 
-Obtain the real clone URL after publication. The placeholder below will not work. For a private repository, use the host's supported credential helper or SSH key setup; do not put tokens in command history, URLs or a plaintext Git credential store.
+Use the HTTPS GitHub URL below. For a private repository, use the host's supported credential helper or SSH key setup; do not put tokens in command history, URLs or a plaintext Git credential store.
 
 ```bash
 mkdir -p "$HOME/Source"
 cd "$HOME/Source"
-lab_repo_url='REPLACE_WITH_AWS_REPOSITORY_CLONE_URL'
+lab_repo_url='https://github.com/Cloud-lab-2026/Aws-Homelab.git'
 git clone "$lab_repo_url" terraform-aws-security-lab
 cd terraform-aws-security-lab
 git status
@@ -107,7 +107,7 @@ git config user.name 'Your Name'
 git config user.email 'you@example.edu'
 ```
 
-Expect a clean working tree and the correct origin URL. Set your real Git identity; it labels commits and does not authenticate you. If your instructor supplies this repository as a local folder before publication, skip cloning and `cd` to that folder instead. No origin is expected in a local-only build.
+Expect a clean working tree and the correct origin URL. Set your real Git identity; it labels commits and does not authenticate you.
 
 ## 6. Create the local variables
 
@@ -174,4 +174,4 @@ terraform show destroy.tfplan
 
 Review that the plan targets only your lab. Then run `terraform apply destroy.tfplan` to execute the reviewed teardown. NAT and public IP charges continue until their resources are removed; closing your terminal does not stop them. See [cleanup and state handling](operations.md).
 
-To update code later, return to the repository root, run `git status`, and then `git pull --ff-only` after the real remote exists. Preserve local changes and `networking` state. Run `terraform init` and review a fresh plan after pulling. If the repository is still local-only, there is no remote to pull from.
+To update code later, return to the repository root, run `git status`, and then `git pull --ff-only`. Preserve local changes and `networking` state. Run `terraform init` and review a fresh plan after pulling.

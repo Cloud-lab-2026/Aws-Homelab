@@ -33,7 +33,7 @@ Create a cost budget in **Billing and Cost Management → Budgets** and enable n
 
 | Value | Where it comes from |
 |---|---|
-| Repository clone URL | Instructor after publication; `REPLACE_WITH_AWS_REPOSITORY_CLONE_URL` is deliberately not a real URL |
+| Repository clone URL | `https://github.com/Cloud-lab-2026/Aws-Homelab.git` (HTTPS); see the README for the SSH alternative |
 | Cloud account ID | 12-digit account ID from `aws sts get-caller-identity` |
 | `owner` | Your student/team identifier |
 | `lab_name` | Unique label, 3–24 lowercase letters/digits/hyphens, starting with a letter |

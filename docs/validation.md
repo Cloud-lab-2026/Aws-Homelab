@@ -33,6 +33,6 @@ terraform -chdir=networking test
 - Clean Windows or Ubuntu installation in a disposable machine; setup steps were reviewed against vendor documentation, not executed on the user's workstation.
 - Actual cloud authentication, account permissions, quotas, regional capacity or subscription policies.
 - A real cloud plan/apply/destroy or host connectivity test.
-- Remote clone/push: remote URLs intentionally remain placeholders until supplied.
+- Fresh student-machine clone and authentication remain untested. GitHub URLs were configured on December 6, 2026; this does not change the cloud-validation limitations above.
 
 No existing cloud infrastructure was inspected or modified. Follow the deployment and acceptance checks in [operations](operations.md) once a sandbox account is selected.
