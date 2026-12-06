@@ -16,7 +16,7 @@ A local large language model (LLM) can explain code, suggest edits and help diag
 | Diff | A before/after comparison of file changes |
 | Terraform root | One independently operated folder with its own Terraform state |
 | Git commit | A local saved checkpoint of tracked code; it does not deploy or upload anything |
-| Git push | Uploads commits to a remote repository; currently on hold in these projects |
+| Git push | Uploads commits to a remote repository; requires instructor authorization |
 
 A chat-only model cannot edit your repository unless you copy its proposed changes into files. An agent may be able to edit files and run a terminal. Know which mode your tool uses before starting.
 
@@ -229,7 +229,7 @@ git diff --cached
 git commit -m "Explain Terraform validation and planning for students"
 ```
 
-For a code task, list each reviewed file explicitly in `git add`. A commit stays on your computer. **Do not push while this project's publishing hold is active.** Ask the instructor how to submit the branch/diff; do not change the remote to publish somewhere else.
+For a code task, list each reviewed file explicitly in `git add`. A commit stays on your computer. **Push only when your instructor has authorized publication.** Ask the instructor how to submit the branch/diff; do not change the remote to publish somewhere else.
 
 On your **own student clone**, use your own Git identity, not the maintainer's. Inspect it with `git config --get user.name` and `git config --get user.email`. If needed, set repository-local values with `git config user.name "YOUR NAME"` and `git config user.email "YOUR SCHOOL EMAIL"`. Replace placeholders; do not change a shared instructor checkout's identity.
 

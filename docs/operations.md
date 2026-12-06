@@ -75,6 +75,6 @@ terraform apply destroy.tfplan
 terraform state list
 ```
 
-The saved destroy plan executes without another confirmation. Expect **Destroy complete!** and an empty state resource listing. In the console, confirm the lab subnets and network are gone; if migrating from the original build, confirm its NAT/public IP resources were also removed. Billing dashboards can lag; verify resources directly. A dependency error usually means a later NIC/VM or manually added resource still uses the network.
+The saved destroy plan executes without another confirmation. Expect successful completion and an empty state resource listing. In the console, confirm the lab subnets and network are gone. Billing dashboards can lag; verify resources directly. A dependency error usually means a later NIC/VM or manually added resource still uses the network.
 
 Remove obsolete binary plan files after reviewing the result. Preserve protected state backups according to your course policy. Never delete state before destroying resources; that does not delete cloud infrastructure and can orphan paid resources.

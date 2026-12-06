@@ -1,2 +1,4 @@
 # Read docs/compute.md before applying. Networking must be applied first.
-# Set TF_VAR_ssh_public_key to the contents of your RSA .pub file.
+# Put the complete RSA public key in this stack's local terraform.tfvars.
+# ssh_public_key = "ssh-rsa REPLACE_WITH_PUBLIC_KEY"
+# See docs/first-build.md for separate Windows recovery and Rocky SSH keys.

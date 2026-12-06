@@ -26,9 +26,9 @@ Run `terraform -chdir=networking fmt -check`, `init -backend=false`, `validate`,
 
 The authorized Git remote is `git@github.com:Cloud-lab-2026/Aws-Homelab.git`. Use this destination; do not publish elsewhere. Maintainer Git identity is Chris Krieger <ckriege2@emich.edu>. Do not use extra agents unless requested. Keep a validation record that separates local checks from live deployment evidence.
 
-## Publishing hold
+## Publishing authorization
 
-The user has requested no pushes until explicitly authorized. Keep subsequent changes local; do not push to GitHub based on the prior publishing preference.
+The maintainer authorized review, fixes and publication to the existing GitHub origin on December 6, 2026. Validate and review before pushing. Student agents must obtain instructor authorization before publishing their own changes; publication never authorizes cloud deployment.
 
 ## Compute requirements
 
@@ -36,4 +36,4 @@ Maintain one Server 2019/2022/2025 each, three Rocky Linux 9 VMs, and the approv
 
 ## Optional remote access
 
-Keep the optional Linux bastion as documentation only unless provisioning is explicitly requested. Its private IP ends in `.0.11`; the Windows jump remains `.0.10`. Optional WireGuard and site-to-site rules live in networking and default off. Azure remains 172.16.0.0/16 and AWS is 172.17.0.0/16. Keep all access procedures in docs/remote-access.md. The site link uses preserved source addresses, not SNAT, and permits remote jump-host SSH/RDP only. No push or cloud apply is authorized.
+Keep the optional Linux bastion as documentation only unless provisioning is explicitly requested. Its private IP ends in `.0.11`; the Windows jump remains `.0.10`. Optional WireGuard and site-to-site rules live in networking and default off. Azure remains 172.16.0.0/16 and AWS is 172.17.0.0/16. Keep all access procedures in docs/remote-access.md. The site link uses preserved source addresses, not SNAT, and permits remote jump-host SSH/RDP only. Cloud apply is not authorized by documentation maintenance. Follow the publishing authorization above.

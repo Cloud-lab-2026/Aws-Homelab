@@ -11,12 +11,12 @@ Stop at the first failed step. Capture the exact error with account IDs or sensi
 | Clone URL does not resolve | Use the GitHub URL in the README; check spelling, connectivity and repository access. |
 | Private Git clone denied | Authenticate to the Git host separately from the cloud. Check repository access and supported credential-helper/SSH setup. |
 | `terraform.tfvars` not read on Windows | Ensure Notepad did not save `terraform.tfvars.txt`; enable file-extension display. |
-| “No configuration files” | Change into the repository's `networking/` directory. |
+| “No configuration files” | Use the intended root: `networking/` or a `compute/` subfolder, or run `terraform -chdir=...` from the repository root. |
 | Input validation fails | Replace the subscription/account placeholder, use a valid owner and lab name, and supply valid IPv4 `/24`–`/32` admin CIDRs or leave the list empty. |
 | Authentication expired | Run `aws sso login --profile security-lab`, restore AWS_PROFILE in this shell, then inspect `aws sts get-caller-identity`. |
 | Wrong cloud account | The provider account allow-list intentionally blocks another account. Select the correct role/profile; do not change account_id to bypass the guard. |
 | Permission denied creating resources | Ask the instructor to check sandbox role scope and policies against [prerequisites](prerequisites.md). Do not switch to production/root credentials. |
-| Quota or region restriction | Check network quotas and subscription policy. For compute, check exact AMD size availability; price listings are not capacity guarantees. |
+| Quota or region restriction | Follow the quota request steps in [prerequisites](prerequisites.md): the complete lab needs 14 available vCPUs. Verify exact AMD size/AZ availability; quota is not capacity. |
 | Apply failed midway | Preserve state, inspect the exact error and cloud resources, fix the cause, and plan again. Do not delete state or start from a new clone. |
 | State lock conflict | Confirm whether another Terraform process/operator is active. Do not force-unlock an active operation. |
 | Private host cannot browse | Expected: this baseline has no NAT or general private-host internet path. An outbound allow rule is not sufficient. Do not enable paid resources implicitly to fix this. |

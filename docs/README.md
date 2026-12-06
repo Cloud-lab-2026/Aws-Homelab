@@ -6,6 +6,7 @@ These instructions begin with a clean workstation and a new lab. Choose one work
 
 | Guide | What you will learn |
 |---|---|
+| [First complete build](first-build.md) | Ordered checklist from a clean workstation to all seven VMs, including keys and acceptance checks |
 | [Prerequisites](prerequisites.md) | Accounts, permissions, downloads, billing and placeholders |
 | [Windows setup](windows-setup.md) | Install Git, Terraform and cloud CLI; authenticate; clone; plan and apply using PowerShell |
 | [Linux setup](linux-setup.md) | Clean Ubuntu installation path, other distribution guidance, Bash authentication and deployment |
@@ -17,6 +18,6 @@ These instructions begin with a clean workstation and a new lab. Choose one work
 | [Troubleshooting](troubleshooting.md) | Resolve install, authentication, plan and network problems |
 | [Validation](validation.md) | What was tested and what still requires a real cloud deployment |
 
-Recommended order: prerequisites → your OS setup guide → architecture → operations. Read pricing before `apply`. No prior Git, Terraform or cloud CLI installation is assumed.
+Recommended order: first-build checklist → prerequisites → your OS setup guide → compute → remote access → operations. Read pricing before `apply`. No prior Git, Terraform or cloud CLI installation is assumed.
 
 [Remote access guide](remote-access.md): Windows jump host, optional Linux WireGuard/Tailscale access, and optional Azure–AWS WireGuard routing.

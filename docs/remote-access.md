@@ -6,7 +6,6 @@ This is the central guide for access methods, credentials, firewall rules, conne
 
 ## Addresses and default Windows access
 
-
 - Jump host private IPv4: `172.17.0.10`.
 - Windows Server addresses: `172.17.20.19`, `.22`, `.25` for 2019/2022/2025.
 - Rocky addresses: `172.17.10.11`, `.12`, `.13`.
@@ -18,24 +17,36 @@ This is the central guide for access methods, credentials, firewall rules, conne
 
 The jump-host compute stack provides public IPv4 and IPv6. No NAT Gateway is provisioned. A Windows desktop license is distinct from VM capacity: the user selected Windows Server 2022 for the jump host to avoid Windows 11 BYOL/Dedicated Host cost. Windows Server licensing is included in the instance rate; this configuration does not deploy Windows 11 on AWS.
 
-
 ## SSH keys
+
+If `Get-Command ssh, ssh-keygen` fails on the jump, install OpenSSH Client from an elevated PowerShell window with `Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0` and verify it before continuing. This download requires the jump host's internet path.
 
 To SSH *from the jump host*, generate the Rocky SSH key **on the jump host** and supply only its `.pub` contents to the Rocky stack before building it. For example, in jump-host PowerShell:
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.ssh" | Out-Null
-ssh-keygen -t rsa -b 3072 -f "$HOME\.ssh\lab-rocky"
+ssh-keygen -t rsa -b 4096 -f "$HOME\.ssh\lab-rocky"
 Get-Content "$HOME\.ssh\lab-rocky.pub"
 ```
 
-Copy only that public text to the Terraform workstation. Do not paste private keys into Terraform, user data, source control or RDP clipboard. The jump host's private key stays there. Independent creation of Rocky remains supported if you supply a suitable public key in advance. Changing an AWS key-pair definition does not reliably rotate an existing guest's authorized keys; rotate inside the guest or intentionally rebuild.
+Choose a passphrase and enter it when SSH prompts. Do not overwrite an existing key. Keep the filename `lab-rocky` to match the connection commands below.
 
+Copy only that public text to the Terraform workstation. Do not paste private keys into Terraform, user data, source control or RDP clipboard. The jump host's private key stays there. Independent creation of Rocky remains supported if you supply a suitable public key in advance. Changing an AWS key-pair definition does not reliably rotate an existing guest's authorized keys; rotate inside the guest or intentionally rebuild.
 
 For VPN access through Linux, generate an SSH key on your own workstation and install its public half in the Linux bastion user's `~/.ssh/authorized_keys`. Install the appropriate public key on internal Rocky hosts too (or supply it at initial Terraform creation). SSH ProxyJump authenticates to both hosts using your local keys; no private key or agent forwarding is needed on the bastion. Keep Windows password-recovery keys separate. Validate SSH host-key fingerprints using the cloud console before accepting them.
 
 ## Connect through the Windows jump host
 
+From the **workstation repository root**, get the current outputs:
+
+```text
+terraform -chdir=compute/jump-host output
+terraform -chdir=compute/windows-servers output
+```
+
+The second command is for after that group is built. A stopped/restarted host may have a new public address; use `python scripts/lab.py status jump-host` (`python3` on Linux) for live status. For first build, log into the jump before creating internal hosts.
+
+For Windows, open **Remote Desktop Connection** (`mstsc`), choose **Show Options**, enter the jump's public IPv4 as Computer, and select **Use a different account** if Windows offers the wrong saved identity. Use the VM-local username below (prefix with `.\` if a domain is being assumed). For Linux, open Remmina, create a connection with protocol **RDP**, and enter the same server, username and password. Verify the destination and any unfamiliar certificate with your instructor before accepting a warning. Keep Windows credentials out of command arguments and screenshots.
 
 Use the jump's current public IPv4 for RDP (`mstsc /v:ADDRESS` on Windows), or bracket the IPv6 literal (`mstsc /v:[IPv6_ADDRESS]`). Your public source must match the trusted networking input; default empty CIDR lists intentionally block public jump deployment.
 
@@ -45,7 +56,7 @@ AWS generates each Windows VM's Administrator password. Retrieve it using that s
 aws ec2 get-password-data --region us-east-2 --instance-id REPLACE_INSTANCE_ID --priv-launch-key PATH_TO_PRIVATE_KEY
 ```
 
-Wait several minutes for first-boot EC2Launch initialization if PasswordData is empty. Run this in a private terminal; the decrypted password is sensitive and must not be logged or committed. The jump's startup script enables RDP and installs OpenSSH Client through Windows servicing; its public connection supports the download. Internal Windows scripts do not fetch packages. Diagnose startup logs if client installation fails; RDP configuration runs first.
+Use username `Administrator`. `PasswordData` in the decrypted response is the password for that instance; repeat retrieval for every Windows server. Supply the actual PEM path, for example `"$HOME/.ssh/lab-windows.pem"`. Wait up to 15 minutes for first-boot EC2Launch initialization if PasswordData is empty. Run this in a private terminal; the decrypted password is sensitive and must not be logged or committed. The jump's startup script enables RDP and installs OpenSSH Client through Windows servicing; its public connection supports the download. Internal Windows scripts do not fetch packages. Diagnose startup logs if client installation fails; RDP configuration runs first.
 
 From the jump host:
 
@@ -58,12 +69,11 @@ mstsc /v:172.17.20.19
 
 Repeat for all six internal addresses. Use the SSH key generated on the jump; the AWS Rocky default account is `rocky`, Azure uses `labadmin`. Confirm each OS version (`Get-ComputerInfo` or `cat /etc/rocky-release`). Test that a non-jump host cannot initiate internal SSH/RDP. Do not expect general internet access from the internal AWS hosts: no NAT was added. Windows activation/updates may require additional connectivity; test activation and document any missing dependency before class.
 
-
 On a Linux workstation use an RDP client such as [Remmina](https://remmina.org/how-to-install-remmina/); enter the same host address and Windows credentials. Keep passwords out of command-line arguments. Use the current cloud address after a restart; [compute lifecycle](compute.md) explains stopping, IP release and rebuilding.
 
 ## Optional Linux bastion prerequisites
 
-Provision a separate Rocky Linux 9 x86-64 VM in `external` at **172.17.0.11**, leaving the Windows jump at `172.17.0.10`. Use the repository's Linux AMD size and 32-GiB disk default. This adds one VM, one disk and, for the public WireGuard endpoint described here, a billable public IPv4. It is not included in the seven-host price estimate. Azure then needs **16 total vCPUs** instead of 14 (2 more for the Linux SKU's quota family).
+Provision a separate Rocky Linux 9 x86-64 VM in `external` at **172.17.0.11**, leaving the Windows jump at `172.17.0.10`. Use the repository's Linux AMD size and 32-GiB disk default. This adds one VM, one disk and, for the public WireGuard endpoint described here, a billable public IPv4. It is not included in the seven-host price estimate. AWS then needs **16 Standard On-Demand vCPUs** instead of 14 in Ohio.
 
 Use an SSH-key-only administrator (`labadmin` on Azure, `rocky` on AWS). Bootstrap through the existing Windows jump host using `ssh USER@172.17.0.11`, after enabling the rules below. The VM must have working outbound DNS/HTTPS for packages and Tailscale. Neither cloud's external subnet supplies IPv4 internet access to this host without a public IPv4 or another explicitly configured egress path. Do not put the VPN software on an internal target and assume it has the external host's connectivity.
 

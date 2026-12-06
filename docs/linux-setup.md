@@ -12,8 +12,10 @@ The complete command path below targets **Ubuntu 24.04 LTS x86-64 with Bash** an
 cat /etc/os-release
 uname -m
 sudo apt-get update
-sudo apt-get install -y git curl unzip gnupg ca-certificates lsb-release less groff nano
+sudo apt-get install -y git curl unzip gnupg ca-certificates lsb-release less groff nano openssh-client python3 remmina remmina-plugin-rdp
 git --version
+ssh -V
+python3 --version
 ```
 
 Expect Ubuntu and `x86_64` for this exact path. `aarch64` requires ARM64 downloads. `apt-get update` refreshes the package index; the next command installs Git and download/signature tools. It does not upgrade the whole system. Stop if package installation fails.
@@ -144,7 +146,7 @@ terraform validate
 - `fmt -check` checks formatting. A clean result has no filenames and exits successfully. Run `terraform fmt` only when you intentionally want to format edits.
 - `validate` checks configuration structure. Expect **Success! The configuration is valid.** It does not prove cloud permissions or connectivity.
 
-Do not run Terraform from the repository root: the configuration is in `networking/`. Keep the committed lock file; do not delete it to work around a provider error.
+These commands run inside `networking/`. Later compute instructions run from the repository root with `terraform -chdir=...`; the root itself contains no Terraform configuration. Keep the committed lock file; do not delete it to work around a provider error.
 
 ## 9. Preview and deploy intentionally
 
@@ -164,9 +166,19 @@ terraform output
 
 **Applying a saved plan executes immediately without another yes/no prompt.** Review before running it. Expect **Apply complete!** and network/security IDs. Save state securely in place; do not delete or commit it. Confirm the network in the cloud console using [operations](operations.md). You cannot test SSH/RDP or host egress yet because the networking root alone creates no hosts.
 
-## 10. End the lab and return later
+## 10. Continue to the seven VMs
 
-When the cloud network is no longer needed, preview teardown:
+The network is ready; do **not** destroy it if you want to build the VMs. Return to the repository root:
+
+```text
+cd ..
+```
+
+Continue with the [first complete build checklist](first-build.md), starting at **Prepare compute inputs**. Keep the same terminal so its cloud profile/subscription context remains available. The default empty administrator CIDRs block public jump-host deployment: set a real trusted source as directed in the checklist.
+
+## 11. End the lab and return later
+
+When the cloud network is no longer needed, destroy any compute stacks first using [compute cleanup](compute.md#8-destroy-one-group). Return to `networking/` before running the following network teardown commands:
 
 ```bash
 terraform plan -destroy -out=destroy.tfplan

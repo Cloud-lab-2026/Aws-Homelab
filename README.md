@@ -8,6 +8,8 @@ A new, reproducible cloud lab for college security students in **US East (Ohio),
 
 ## Start here
 
+**New student? Follow the [first complete build checklist](docs/first-build.md).** It ties account setup, tools, quota, networking, keys, all seven VMs and cleanup into one ordered path.
+
 1. Read [prerequisites and cloud account setup](docs/prerequisites.md).
 2. Follow the complete [Windows/PowerShell walkthrough](docs/windows-setup.md) or [Linux/Bash walkthrough](docs/linux-setup.md).
 3. Review the [network architecture and access rules](docs/architecture.md).

@@ -23,7 +23,7 @@ See [remote access](remote-access.md) for the traffic paths, complete access-rul
 
 ## Which security controls belong here?
 
-Shared bastion/Linux/Windows management security groups belong in `networking/`, and their IDs are outputs. Later EC2 configuration attaches them to the correct NICs. Workload-specific groups may live in `compute/`. Permissions from all attached security groups are combined, so an overly broad extra group can defeat the intended restriction.
+Shared bastion/Linux/Windows management security groups belong in `networking/`, and their IDs are outputs. EC2 configuration attaches them to the correct NICs. Workload-specific groups may live in `compute/`. Permissions from all attached security groups are combined, so an overly broad extra group can defeat the intended restriction.
 
 ## Independent compute integration
 

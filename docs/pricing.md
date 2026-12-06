@@ -46,11 +46,11 @@ In the catalog select the exact instance type, Linux/Windows, shared tenancy, no
 
 The default empty-network build has an estimated **$0/month baseline resource charge**, excluding usage and account-specific policies. It creates no NAT Gateway, public IP, VM, disk, VPN, paid endpoint, or managed bastion. Applying the compute roots provisions billable VMs, disks and jump-host public IPv4. Internet access and remote entry are not included. Additional traffic, snapshots, backups, paid OS images, logging/security services and taxes can add costs when workloads are introduced.
 
-T3a defaults to Unlimited. Future compute must explicitly choose Standard credit mode to avoid surplus-credit charges; performance then drops when credits are exhausted. These sizes suit intermittent teaching exercises, not sustained heavy analysis or a large SIEM.
+T3a defaults to Unlimited. Compute explicitly uses Standard credit mode to avoid surplus-credit charges; performance then drops when credits are exhausted. These sizes suit intermittent teaching exercises, not sustained heavy analysis or a large SIEM.
 
 ## Control spending
 
-Set budget alerts before applying. For later compute, stop EBS-backed EC2 instances between sessions; merely closing SSH/RDP does not stop compute billing. Retained disks and any optional paid networking still cost money. Deploy only the hosts needed for each exercise. Destroy future compute first because its NICs depend on the subnets.
+Set budget alerts before applying. For compute, stop EBS-backed EC2 instances between sessions; merely closing SSH/RDP does not stop compute billing. Retained disks and any optional paid networking still cost money. Deploy only the hosts needed for each exercise. Destroy compute first because its NICs depend on the subnets.
 
 Local LLMs must preserve the AMD size and storage recommendations in [AGENTS.md](../AGENTS.md), and refresh this table when intentionally changing defaults or pricing assumptions.
 

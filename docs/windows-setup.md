@@ -35,6 +35,18 @@ Expect Terraform 1.x and the executable path you installed. A new workstation ne
 
 Download and run the [AWS CLI v2 Windows MSI](https://awscli.amazonaws.com/AWSCLIV2.msi), then follow its installer prompts. See [official installation requirements](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html). Close and reopen PowerShell, then run `aws --version`; expect output beginning `aws-cli/2`.
 
+## Remote clients and lifecycle tools
+
+On the workstation, check `Get-Command ssh, ssh-keygen, mstsc`. Windows 11 includes the RDP client (`mstsc`). If OpenSSH Client is missing, open **PowerShell as Administrator**, run the command below, then return to an ordinary PowerShell window:
+
+```powershell
+Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0
+```
+
+See [Microsoft OpenSSH installation](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse). Install **the client**, not an SSH server on your workstation. Installation needs Windows Update access or school-provided feature media.
+
+Install Python 3.9 or newer from the [official Windows downloads](https://www.python.org/downloads/windows/) for the stop/start helper. Enable its PATH option if offered, reopen PowerShell and run `python --version`. If your installation exposes only `py -3`, use that in place of `python` in helper commands. The helper requires no additional Python packages.
+
 ## 4. Sign in and verify the destination account
 
 Use the IAM Identity Center details prepared in [prerequisites](prerequisites.md):
@@ -117,7 +129,7 @@ terraform validate
 - `fmt -check` checks formatting. A clean result has no filenames and exits successfully. Run `terraform fmt` only when you intentionally want to format edits.
 - `validate` checks configuration structure. Expect **Success! The configuration is valid.** It does not prove cloud permissions or connectivity.
 
-Do not run Terraform from the repository root: the configuration is in `networking/`. Keep the committed lock file; do not delete it to work around a provider error.
+These commands run inside `networking/`. Later compute instructions run from the repository root with `terraform -chdir=...`; the root itself contains no Terraform configuration. Keep the committed lock file; do not delete it to work around a provider error.
 
 ## 9. Preview and deploy intentionally
 
@@ -137,9 +149,19 @@ terraform output
 
 **Applying a saved plan executes immediately without another yes/no prompt.** Review before running it. Expect **Apply complete!** and network/security IDs. Save state securely in place; do not delete or commit it. Confirm the network in the cloud console using [operations](operations.md). You cannot test SSH/RDP or host egress yet because the networking root alone creates no hosts.
 
-## 10. End the lab and return later
+## 10. Continue to the seven VMs
 
-When the cloud network is no longer needed, preview teardown:
+The network is ready; do **not** destroy it if you want to build the VMs. Return to the repository root:
+
+```text
+cd ..
+```
+
+Continue with the [first complete build checklist](first-build.md), starting at **Prepare compute inputs**. Keep the same terminal so its cloud profile/subscription context remains available. The default empty administrator CIDRs block public jump-host deployment: set a real trusted source as directed in the checklist.
+
+## 11. End the lab and return later
+
+When the cloud network is no longer needed, destroy any compute stacks first using [compute cleanup](compute.md#8-destroy-one-group). Return to `networking/` before running the following network teardown commands:
 
 ```powershell
 terraform plan -destroy -out=destroy.tfplan
