@@ -10,6 +10,7 @@ These instructions begin with a clean workstation and a new lab. Choose one work
 | [Windows setup](windows-setup.md) | Install Git, Terraform and cloud CLI; authenticate; clone; plan and apply using PowerShell |
 | [Linux setup](linux-setup.md) | Clean Ubuntu installation path, other distribution guidance, Bash authentication and deployment |
 | [Compute lifecycle](compute.md) | Independent build/destroy/stop/start, image checks, credentials and public-IP release |
+| [Local LLM coding guide](local-llm.md) | Beginner workflow: prompts, edits, review, mocked tests and local Git checkpoints |
 | [Architecture](architecture.md) | Subnets, routing, security boundaries and independent compute integration |
 | [Pricing](pricing.md) | Estimated VM/storage costs and resources outside the estimate |
 | [Operations](operations.md) | Explain commands, inspect resources, compute connectivity checks, state and teardown |

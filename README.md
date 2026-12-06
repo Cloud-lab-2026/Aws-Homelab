@@ -87,3 +87,5 @@ See [validation record](docs/validation.md) for checks actually performed. Stati
 [Remote access guide](docs/remote-access.md): Windows jump host, optional Linux WireGuard/Tailscale access, and optional Azure–AWS WireGuard routing.
 
 **Existing deployments:** changing the primary VPC CIDR from `172.16.0.0/16` to `172.17.0.0/16` requires replacement. Back up lab data, destroy dependent compute with reviewed plans, then rebuild networking and compute. Do not delete state or apply this network replacement under running workloads. New deployments use 172.17 directly.
+
+New to AI-assisted coding? Follow the [student guide to local LLM code changes](docs/local-llm.md) for a small first exercise and a reviewed Terraform workflow.
